@@ -1,3 +1,4 @@
+import 'package:fl_clash/custom/proxy_ip_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
@@ -22,7 +23,8 @@ double getItemHeight(ProxyCardType proxyCardType) {
       measure.textHeight(AppTextStyle.subheadline) * 2 +
       measure.textHeight(AppTextStyle.footnote) +
       8 +
-      4;
+      4 +
+      proxyIpInfoExtraHeight;
   return switch (proxyCardType) {
     ProxyCardType.loose =>
       baseHeight + measure.textHeight(AppTextStyle.footnote) + 6,

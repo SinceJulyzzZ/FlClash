@@ -62,6 +62,7 @@ class ProxiesAction extends _$ProxiesAction {
     _bufferedStarts.clear();
     _bufferedFinishes.clear();
     ref.read(pendingDelayTestsProvider.notifier).clear();
+    ref.read(proxyIpProbeProvider.notifier).cancelPending();
   }
 
   void _scheduleDelayFlush() {
@@ -445,6 +446,9 @@ class ProxiesAction extends _$ProxiesAction {
       );
       if (!job.cancelled) {
         setDelay(delay);
+        if ((delay.value ?? 0) > 0) {
+          ref.read(proxyIpProbeProvider.notifier).enqueue(target.proxyName);
+        }
       }
     } catch (error) {
       if (error is CoreMethodException && error.isCoreUnavailable) {
