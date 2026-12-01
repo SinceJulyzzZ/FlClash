@@ -18,10 +18,6 @@ on:
         description: 'Build macOS (Apple Silicon & Intel)'
         type: boolean
         default: true
-      linux:
-        description: 'Build Linux (x64 & ARM64)'
-        type: boolean
-        default: true
       publish_release:
         description: 'Publish to GitHub Releases (always true on custom-* tags)'
         type: boolean
@@ -92,13 +88,11 @@ jobs:
           BUILD_ANDROID: ${{ inputs.android }}
           BUILD_WINDOWS: ${{ inputs.windows }}
           BUILD_MACOS: ${{ inputs.macos }}
-          BUILD_LINUX: ${{ inputs.linux }}
         run: |
           if [[ "$EVENT_NAME" == "push" ]]; then
             BUILD_ANDROID=true
             BUILD_WINDOWS=true
             BUILD_MACOS=true
-            BUILD_LINUX=true
           fi
 
           entries="[]"
@@ -110,9 +104,6 @@ jobs:
           fi
           if [[ "$BUILD_MACOS" == "true" ]]; then
             entries=$(jq -c '. + [{"platform":"macos","os":"macos-15-intel","arch":"amd64"},{"platform":"macos","os":"macos-latest","arch":"arm64"}]' <<< "$entries")
-          fi
-          if [[ "$BUILD_LINUX" == "true" ]]; then
-            entries=$(jq -c '. + [{"platform":"linux","os":"ubuntu-22.04","arch":"amd64"},{"platform":"linux","os":"ubuntu-24.04-arm","arch":"arm64","flutter-channel":"master"}]' <<< "$entries")
           fi
 
           if [[ "$entries" == "[]" ]]; then
