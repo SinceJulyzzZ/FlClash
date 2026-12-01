@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/custom/proxy_ip_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/custom_proxy_names.dart';
 import 'package:fl_clash/models/models.dart';
@@ -222,6 +223,8 @@ class ProxyCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 details,
+                const SizedBox(height: proxyIpInfoRowGap),
+                ProxyIpQualityRow(proxy: proxy),
               ],
             ),
           ),

@@ -54,6 +54,7 @@ class ProxiesAction extends _$ProxiesAction {
     _delayWindow = null;
     window?.cancelled.complete();
     ref.read(pendingDelayTestsProvider.notifier).clear();
+    ref.read(proxyIpProbeProvider.notifier).cancelPending();
   }
 
   void openGroupsFeed() {
@@ -505,7 +506,11 @@ class ProxiesAction extends _$ProxiesAction {
         abort: window.cancelled.future,
       );
       if (!window.cancelled.isCompleted) {
-        ref.read(delayDataSourceProvider.notifier).setDelay(delayOf(result));
+        final delay = delayOf(result);
+        ref.read(delayDataSourceProvider.notifier).setDelay(delay);
+        if ((delay.value ?? 0) > 0) {
+          ref.read(proxyIpProbeProvider.notifier).enqueue(target.proxyName);
+        }
       }
     } catch (error) {
       if (window.cancelled.isCompleted) {
