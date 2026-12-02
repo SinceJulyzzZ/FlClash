@@ -9,15 +9,23 @@ on:
       android:
         description: 'Build Android (APK)'
         type: boolean
-        default: true
-      windows:
-        description: 'Build Windows (x64 & ARM64)'
+        default: false
+      windows_x64:
+        description: 'Build Windows (x64)'
         type: boolean
-        default: true
-      macos:
-        description: 'Build macOS (Apple Silicon & Intel)'
+        default: false
+      windows_arm64:
+        description: 'Build Windows (ARM64)'
         type: boolean
-        default: true
+        default: false
+      macos_arm64:
+        description: 'Build macOS (Apple Silicon / ARM64)'
+        type: boolean
+        default: false
+      macos_intel:
+        description: 'Build macOS (Intel / x64)'
+        type: boolean
+        default: false
       publish_release:
         description: 'Publish to GitHub Releases (always true on custom-* tags)'
         type: boolean
@@ -86,24 +94,34 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BUILD_ANDROID: ${{ inputs.android }}
-          BUILD_WINDOWS: ${{ inputs.windows }}
-          BUILD_MACOS: ${{ inputs.macos }}
+          BUILD_WINDOWS_X64: ${{ inputs.windows_x64 }}
+          BUILD_WINDOWS_ARM64: ${{ inputs.windows_arm64 }}
+          BUILD_MACOS_ARM64: ${{ inputs.macos_arm64 }}
+          BUILD_MACOS_INTEL: ${{ inputs.macos_intel }}
         run: |
           if [[ "$EVENT_NAME" == "push" ]]; then
             BUILD_ANDROID=true
-            BUILD_WINDOWS=true
-            BUILD_MACOS=true
+            BUILD_WINDOWS_X64=true
+            BUILD_WINDOWS_ARM64=true
+            BUILD_MACOS_ARM64=true
+            BUILD_MACOS_INTEL=true
           fi
 
           entries="[]"
           if [[ "$BUILD_ANDROID" == "true" ]]; then
             entries=$(jq -c '. + [{"platform":"android","os":"ubuntu-latest","arch":""}]' <<< "$entries")
           fi
-          if [[ "$BUILD_WINDOWS" == "true" ]]; then
-            entries=$(jq -c '. + [{"platform":"windows","os":"windows-2022","arch":"amd64"},{"platform":"windows","os":"windows-11-arm","arch":"arm64","flutter-channel":"master"}]' <<< "$entries")
+          if [[ "$BUILD_WINDOWS_X64" == "true" ]]; then
+            entries=$(jq -c '. + [{"platform":"windows","os":"windows-2022","arch":"amd64"}]' <<< "$entries")
           fi
-          if [[ "$BUILD_MACOS" == "true" ]]; then
-            entries=$(jq -c '. + [{"platform":"macos","os":"macos-15-intel","arch":"amd64"},{"platform":"macos","os":"macos-latest","arch":"arm64"}]' <<< "$entries")
+          if [[ "$BUILD_WINDOWS_ARM64" == "true" ]]; then
+            entries=$(jq -c '. + [{"platform":"windows","os":"windows-11-arm","arch":"arm64","flutter-channel":"master"}]' <<< "$entries")
+          fi
+          if [[ "$BUILD_MACOS_ARM64" == "true" ]]; then
+            entries=$(jq -c '. + [{"platform":"macos","os":"macos-latest","arch":"arm64"}]' <<< "$entries")
+          fi
+          if [[ "$BUILD_MACOS_INTEL" == "true" ]]; then
+            entries=$(jq -c '. + [{"platform":"macos","os":"macos-15-intel","arch":"amd64"}]' <<< "$entries")
           fi
 
           if [[ "$entries" == "[]" ]]; then
