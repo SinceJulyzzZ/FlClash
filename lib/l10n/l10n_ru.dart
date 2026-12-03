@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -5347,4 +5348,37 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ipFraudScore => 'Оценка риска';
+
+  @override
+  String get ipOrigin => 'Происхождение IP';
+
+  @override
+  String get ipNative => 'Нативный';
+
+  @override
+  String get ipBroadcast => 'Анонсированный';
+
+  @override
+  String get ipLocation => 'Местоположение';
+
+  @override
+  String get ipCountry => 'Страна / Регион';
+
+  @override
+  String get ipRegion => 'Регион';
+
+  @override
+  String get ipCity => 'Город';
+
+  @override
+  String get ipPostalCode => 'Почтовый индекс';
+
+  @override
+  String get ipTimezone => 'Часовой пояс';
+
+  @override
+  String get ipCoordinates => 'Координаты';
 }

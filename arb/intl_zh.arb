@@ -1543,5 +1543,16 @@
   "exitNodeNamed": "出口节点：{name}",
   "trustSubscription": "信任此订阅",
   "trustSubscriptionDesc": "信任后保留订阅里的入站，它们可能对局域网开放且没有认证。仅建议信任自己的配置或可信的订阅。",
-  "ignoredInbounds": "{count, plural, other{已忽略此订阅的 {count} 个入站，可在订阅设置中信任}}"
+  "ignoredInbounds": "{count, plural, other{已忽略此订阅的 {count} 个入站，可在订阅设置中信任}}",
+  "ipFraudScore": "风险评分",
+  "ipOrigin": "来源属性",
+  "ipNative": "原生",
+  "ipBroadcast": "广播",
+  "ipLocation": "地理位置",
+  "ipCountry": "国家 / 地区",
+  "ipRegion": "州 / 省",
+  "ipCity": "城市",
+  "ipPostalCode": "邮编",
+  "ipTimezone": "时区",
+  "ipCoordinates": "坐标"
 }

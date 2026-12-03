@@ -1543,5 +1543,16 @@
   "exitNodeNamed": "出口ノード：{name}",
   "trustSubscription": "このサブスクリプションを信頼",
   "trustSubscriptionDesc": "信頼するとサブスクリプションのインバウンドが保持されます。認証なしで LAN に公開される場合があります。自分の設定か信頼できる配布元のみ信頼してください。",
-  "ignoredInbounds": "{count, plural, other{このサブスクリプションのインバウンド {count} 件を無視しました。サブスクリプションの設定で信頼できます}}"
+  "ignoredInbounds": "{count, plural, other{このサブスクリプションのインバウンド {count} 件を無視しました。サブスクリプションの設定で信頼できます}}",
+  "ipFraudScore": "リスクスコア",
+  "ipOrigin": "IP 種別",
+  "ipNative": "ネイティブ",
+  "ipBroadcast": "ブロードキャスト",
+  "ipLocation": "位置情報",
+  "ipCountry": "国 / 地域",
+  "ipRegion": "州・地域",
+  "ipCity": "都市",
+  "ipPostalCode": "郵便番号",
+  "ipTimezone": "タイムゾーン",
+  "ipCoordinates": "座標"
 }

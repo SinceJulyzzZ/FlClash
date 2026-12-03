@@ -83,7 +83,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,7 +92,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -9374,6 +9377,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
   String ignoredInbounds(num count);
+
+  /// No description provided for @ipFraudScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraud score'**
+  String get ipFraudScore;
+
+  /// No description provided for @ipOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'IP origin'**
+  String get ipOrigin;
+
+  /// No description provided for @ipNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get ipNative;
+
+  /// No description provided for @ipBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get ipBroadcast;
+
+  /// No description provided for @ipLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get ipLocation;
+
+  /// No description provided for @ipCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country / Region'**
+  String get ipCountry;
+
+  /// No description provided for @ipRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get ipRegion;
+
+  /// No description provided for @ipCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get ipCity;
+
+  /// No description provided for @ipPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get ipPostalCode;
+
+  /// No description provided for @ipTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Timezone'**
+  String get ipTimezone;
+
+  /// No description provided for @ipCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get ipCoordinates;
 }
 
 class _AppLocalizationsDelegate

@@ -1543,5 +1543,16 @@
   "exitNodeNamed": "Nœud de sortie : {name}",
   "trustSubscription": "Faire confiance à cet abonnement",
   "trustSubscriptionDesc": "Un abonnement approuvé conserve ses entrées, qui peuvent être ouvertes sur le réseau local sans authentification. N’approuvez que votre propre configuration ou une source fiable.",
-  "ignoredInbounds": "{count, plural, =1{1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.} other{{count} entrées de cet abonnement ont été ignorées. Vous pouvez l’approuver dans ses réglages.}}"
+  "ignoredInbounds": "{count, plural, =1{1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.} other{{count} entrées de cet abonnement ont été ignorées. Vous pouvez l’approuver dans ses réglages.}}",
+  "ipFraudScore": "Score de risque",
+  "ipOrigin": "Origine IP",
+  "ipNative": "Natif",
+  "ipBroadcast": "Diffusé",
+  "ipLocation": "Localisation",
+  "ipCountry": "Pays / Région",
+  "ipRegion": "Région",
+  "ipCity": "Ville",
+  "ipPostalCode": "Code postal",
+  "ipTimezone": "Fuseau horaire",
+  "ipCoordinates": "Coordonnées"
 }

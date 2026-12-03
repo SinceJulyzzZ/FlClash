@@ -1543,5 +1543,16 @@
   "exitNodeNamed": "Nodo de salida: {name}",
   "trustSubscription": "Confiar en esta suscripción",
   "trustSubscriptionDesc": "Una suscripción de confianza conserva sus entradas, que pueden quedar abiertas a la red local sin autenticación. Confía solo en tu propia configuración o en una fuente fiable.",
-  "ignoredInbounds": "{count, plural, =1{Se ignoró 1 entrada de esta suscripción. Puedes confiar en ella en sus ajustes.} other{Se ignoraron {count} entradas de esta suscripción. Puedes confiar en ella en sus ajustes.}}"
+  "ignoredInbounds": "{count, plural, =1{Se ignoró 1 entrada de esta suscripción. Puedes confiar en ella en sus ajustes.} other{Se ignoraron {count} entradas de esta suscripción. Puedes confiar en ella en sus ajustes.}}",
+  "ipFraudScore": "Puntuación de riesgo",
+  "ipOrigin": "Origen de IP",
+  "ipNative": "Nativa",
+  "ipBroadcast": "Broadcast",
+  "ipLocation": "Ubicación",
+  "ipCountry": "País / Región",
+  "ipRegion": "Región",
+  "ipCity": "Ciudad",
+  "ipPostalCode": "Código postal",
+  "ipTimezone": "Zona horaria",
+  "ipCoordinates": "Coordenadas"
 }

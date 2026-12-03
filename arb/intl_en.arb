@@ -1748,5 +1748,16 @@
   },
   "trustSubscription": "Trust this subscription",
   "trustSubscriptionDesc": "A trusted subscription keeps its inbounds, which may be open to your local network without authentication. Trust only your own config or a source you trust.",
-  "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}"
+  "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}",
+  "ipFraudScore": "Fraud score",
+  "ipOrigin": "IP origin",
+  "ipNative": "Native",
+  "ipBroadcast": "Broadcast",
+  "ipLocation": "Location",
+  "ipCountry": "Country / Region",
+  "ipRegion": "Region",
+  "ipCity": "City",
+  "ipPostalCode": "Postal code",
+  "ipTimezone": "Timezone",
+  "ipCoordinates": "Coordinates"
 }

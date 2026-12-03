@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -5338,9 +5339,41 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           '$count inbounds of this subscription were ignored. You can trust the subscription in its settings.',
-      one:
-          '1 inbound of this subscription was ignored. You can trust the subscription in its settings.',
+      one: '1 inbound of this subscription was ignored. You can trust the subscription in its settings.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get ipFraudScore => 'Fraud score';
+
+  @override
+  String get ipOrigin => 'IP origin';
+
+  @override
+  String get ipNative => 'Native';
+
+  @override
+  String get ipBroadcast => 'Broadcast';
+
+  @override
+  String get ipLocation => 'Location';
+
+  @override
+  String get ipCountry => 'Country / Region';
+
+  @override
+  String get ipRegion => 'Region';
+
+  @override
+  String get ipCity => 'City';
+
+  @override
+  String get ipPostalCode => 'Postal code';
+
+  @override
+  String get ipTimezone => 'Timezone';
+
+  @override
+  String get ipCoordinates => 'Coordinates';
 }

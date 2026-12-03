@@ -1,46 +1,244 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/features/ip_quality/labels.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 const proxyIpInfoRowHeight = 20.0;
 const proxyIpInfoRowGap = 6.0;
 const proxyIpInfoExtraHeight = proxyIpInfoRowHeight + proxyIpInfoRowGap;
 
+const ipPureInfoUrl = 'https://my.ippure.com/v1/info';
+const _ipPureSourceLabel = 'IPPure';
+const _ipMask = '*****';
 const _skippedOutbounds = {'REJECT', 'REJECT-DROP', 'PASS'};
 
 enum ProxyIpProbePhase { probing, ready, failed }
 
-class ProxyIpProbeEntry {
-  const ProxyIpProbeEntry({
-    required this.phase,
-    this.info,
-    this.qualityReady = false,
+class IpPureInfo {
+  const IpPureInfo({
+    required this.ip,
+    required this.countryCode,
+    this.country,
+    this.region,
+    this.regionCode,
+    this.city,
+    this.timezone,
+    this.longitude,
+    this.latitude,
+    this.postalCode,
+    this.asn,
+    this.asOrganization,
+    this.isResidential,
+    this.isBroadcast,
+    this.fraudScore,
   });
 
-  final ProxyIpProbePhase phase;
-  final IpInfo? info;
-  final bool qualityReady;
+  final String ip;
+  final String countryCode;
+  final String? country;
+  final String? region;
+  final String? regionCode;
+  final String? city;
+  final String? timezone;
+  final String? longitude;
+  final String? latitude;
+  final String? postalCode;
+  final int? asn;
+  final String? asOrganization;
+  final bool? isResidential;
+  final bool? isBroadcast;
+  final int? fraudScore;
 
-  ProxyIpProbeEntry copyWith({
-    ProxyIpProbePhase? phase,
-    IpInfo? info,
-    bool? qualityReady,
-  }) {
+  IpType? get ipType => switch (isResidential) {
+    true => IpType.residential,
+    false => IpType.hosting,
+    null => null,
+  };
+
+  IpQualityLevel get qualityLevel {
+    final score = fraudScore;
+    if (score != null) {
+      if (score >= 70) {
+        return IpQualityLevel.risky;
+      }
+      if (score >= 40) {
+        return IpQualityLevel.normal;
+      }
+      return IpQualityLevel.good;
+    }
+    if (isResidential == true && isBroadcast != true) {
+      return IpQualityLevel.good;
+    }
+    if (isResidential == false && isBroadcast == true) {
+      return IpQualityLevel.risky;
+    }
+    return IpQualityLevel.normal;
+  }
+
+  bool get isExtremeRisk => fraudScore != null && fraudScore! >= 80;
+
+  String get compactRegionLabel {
+    final cc = countryCode.trim().toUpperCase();
+    final rc = regionCode?.trim().toUpperCase() ?? '';
+    if (cc.isEmpty) {
+      return rc;
+    }
+    if (rc.isEmpty || rc == cc) {
+      return cc;
+    }
+    return '$cc·$rc';
+  }
+
+  String? get countryLabel => _formatNameWithCode(country, countryCode);
+
+  String? get regionLabel => _formatNameWithCode(region, regionCode);
+
+  String? get coordinatesLabel {
+    final lat = latitude?.trim();
+    final lng = longitude?.trim();
+    if (lat == null || lat.isEmpty || lng == null || lng.isEmpty) {
+      return null;
+    }
+    return '$lat, $lng';
+  }
+
+  static IpPureInfo? tryParseJson(String body) {
+    if (body.trim().isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final ip = _readString(decoded['ip']);
+      if (ip == null) {
+        return null;
+      }
+      return IpPureInfo(
+        ip: ip,
+        countryCode: (_readString(decoded['countryCode']) ?? '').toUpperCase(),
+        country: _readString(decoded['country']),
+        region: _readString(decoded['region']),
+        regionCode: _readString(decoded['regionCode'])?.toUpperCase(),
+        city: _readString(decoded['city']),
+        timezone: _readString(decoded['timezone']),
+        longitude: _readCoordinate(decoded['longitude']),
+        latitude: _readCoordinate(decoded['latitude']),
+        postalCode: _readString(decoded['postalCode']),
+        asn: _readInt(decoded['asn']),
+        asOrganization: _readString(decoded['asOrganization']),
+        isResidential: _readBool(decoded['isResidential']),
+        isBroadcast: _readBool(decoded['isBroadcast']),
+        fraudScore: _readInt(decoded['fraudScore']),
+      );
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is IpPureInfo &&
+        other.ip == ip &&
+        other.countryCode == countryCode &&
+        other.country == country &&
+        other.region == region &&
+        other.regionCode == regionCode &&
+        other.city == city &&
+        other.timezone == timezone &&
+        other.longitude == longitude &&
+        other.latitude == latitude &&
+        other.postalCode == postalCode &&
+        other.asn == asn &&
+        other.asOrganization == asOrganization &&
+        other.isResidential == isResidential &&
+        other.isBroadcast == isBroadcast &&
+        other.fraudScore == fraudScore;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    ip,
+    countryCode,
+    country,
+    region,
+    regionCode,
+    city,
+    timezone,
+    longitude,
+    latitude,
+    postalCode,
+    asn,
+    asOrganization,
+    isResidential,
+    isBroadcast,
+    fraudScore,
+  );
+}
+
+String? _formatNameWithCode(String? name, String? code) {
+  final trimmedName = name?.trim() ?? '';
+  final trimmedCode = code?.trim().toUpperCase() ?? '';
+  if (trimmedName.isEmpty && trimmedCode.isEmpty) {
+    return null;
+  }
+  if (trimmedName.isEmpty) {
+    return trimmedCode;
+  }
+  if (trimmedCode.isEmpty || trimmedName.toUpperCase() == trimmedCode) {
+    return trimmedName;
+  }
+  return '$trimmedName ($trimmedCode)';
+}
+
+String? _readString(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+String? _readCoordinate(Object? value) {
+  return switch (value) {
+    final String text => _readString(text),
+    final num number => number.toString(),
+    _ => null,
+  };
+}
+
+int? _readInt(Object? value) {
+  return switch (value) {
+    final int number => number,
+    final num number => number.round(),
+    final String text => int.tryParse(text.trim()),
+    _ => null,
+  };
+}
+
+bool? _readBool(Object? value) {
+  return value is bool ? value : null;
+}
+
+class ProxyIpProbeEntry {
+  const ProxyIpProbeEntry({required this.phase, this.info});
+
+  final ProxyIpProbePhase phase;
+  final IpPureInfo? info;
+
+  ProxyIpProbeEntry copyWith({ProxyIpProbePhase? phase, IpPureInfo? info}) {
     return ProxyIpProbeEntry(
       phase: phase ?? this.phase,
       info: info ?? this.info,
-      qualityReady: qualityReady ?? this.qualityReady,
     );
   }
 
@@ -48,19 +246,16 @@ class ProxyIpProbeEntry {
   bool operator ==(Object other) {
     return other is ProxyIpProbeEntry &&
         other.phase == phase &&
-        other.info == info &&
-        other.qualityReady == qualityReady;
+        other.info == info;
   }
 
   @override
-  int get hashCode => Object.hash(phase, info, qualityReady);
+  int get hashCode => Object.hash(phase, info);
 }
 
 class ProxyIpProbeNotifier extends Notifier<Map<String, ProxyIpProbeEntry>> {
-  final TaskPool _ipPool = TaskPool(3);
-  final TaskPool _qualityPool = TaskPool(2);
+  final TaskPool _probePool = TaskPool(3);
   final Set<String> _inFlight = {};
-  final Set<String> _qualityWarming = {};
   int _generation = 0;
 
   @override
@@ -76,7 +271,6 @@ class ProxyIpProbeNotifier extends Notifier<Map<String, ProxyIpProbeEntry>> {
   void cancelPending() {
     _generation++;
     _inFlight.clear();
-    _qualityWarming.clear();
     if (state.isEmpty) {
       return;
     }
@@ -112,26 +306,32 @@ class ProxyIpProbeNotifier extends Notifier<Map<String, ProxyIpProbeEntry>> {
       proxyName: ProxyIpProbeEntry(
         phase: ProxyIpProbePhase.probing,
         info: previous?.info,
-        qualityReady: previous?.qualityReady ?? false,
       ),
     };
     final generation = _generation;
-    unawaited(_ipPool.run(() => _probeOutboundIp(proxyName, generation)));
+    unawaited(_probePool.run(() => _probeIpPure(proxyName, generation)));
   }
 
-  Future<void> _probeOutboundIp(String proxyName, int generation) async {
+  Future<void> _probeIpPure(String proxyName, int generation) async {
     try {
       if (generation != _generation || !ref.mounted) {
         return;
       }
-      final result = await lookupOutboundIp(
-        ref.read(coreHandlerProvider),
-        proxyName,
-      );
+      final result = await ref
+          .read(coreHandlerProvider)
+          .outboundIp(
+            OutboundIpParams(
+              proxyName: proxyName,
+              urls: const [ipPureInfoUrl],
+              timeout: outboundIpTimeoutDuration.inMilliseconds,
+            ),
+          );
       if (generation != _generation || !ref.mounted) {
         return;
       }
-      final info = parseOutboundIp(result);
+      final info = result.error == null
+          ? IpPureInfo.tryParseJson(result.body)
+          : null;
       if (info == null) {
         final previous = state[proxyName];
         state = {
@@ -139,28 +339,20 @@ class ProxyIpProbeNotifier extends Notifier<Map<String, ProxyIpProbeEntry>> {
           proxyName: ProxyIpProbeEntry(
             phase: ProxyIpProbePhase.failed,
             info: previous?.info,
-            qualityReady: previous?.qualityReady ?? false,
           ),
         };
         return;
       }
-      final existingQuality = ref.read(ipQualityProvider(info.ip));
-      final alreadyLoaded =
-          existingQuality.hasValue || existingQuality.hasError;
       state = {
         ...state,
         proxyName: ProxyIpProbeEntry(
           phase: ProxyIpProbePhase.ready,
           info: info,
-          qualityReady: alreadyLoaded,
         ),
       };
-      if (!alreadyLoaded) {
-        _enqueueQualityWarmup(info.ip, generation);
-      }
     } catch (error) {
       commonPrint.log(
-        'Proxy outbound IP probe failed for $proxyName: $error',
+        'IPPure probe failed for $proxyName: $error',
         logLevel: LogLevel.warning,
       );
       if (generation != _generation || !ref.mounted) {
@@ -172,53 +364,10 @@ class ProxyIpProbeNotifier extends Notifier<Map<String, ProxyIpProbeEntry>> {
         proxyName: ProxyIpProbeEntry(
           phase: ProxyIpProbePhase.failed,
           info: previous?.info,
-          qualityReady: previous?.qualityReady ?? false,
         ),
       };
     } finally {
       _inFlight.remove(proxyName);
-    }
-  }
-
-  void _enqueueQualityWarmup(String ip, int generation) {
-    if (!_qualityWarming.add(ip)) {
-      return;
-    }
-    unawaited(
-      _qualityPool.run(() async {
-        try {
-          if (generation != _generation || !ref.mounted) {
-            return;
-          }
-          try {
-            await ref.read(ipQualityProvider(ip).future);
-          } catch (_) {
-            // Failure state is cached by ipQualityProvider and rendered in UI.
-          }
-          if (generation != _generation || !ref.mounted) {
-            return;
-          }
-          _markQualityReady(ip);
-        } finally {
-          _qualityWarming.remove(ip);
-        }
-      }),
-    );
-  }
-
-  void _markQualityReady(String ip) {
-    var changed = false;
-    final next = <String, ProxyIpProbeEntry>{};
-    for (final entry in state.entries) {
-      if (entry.value.info?.ip == ip && !entry.value.qualityReady) {
-        changed = true;
-        next[entry.key] = entry.value.copyWith(qualityReady: true);
-      } else {
-        next[entry.key] = entry.value;
-      }
-    }
-    if (changed) {
-      state = next;
     }
   }
 }
@@ -266,13 +415,14 @@ class _ProxyIpQualityContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final info = entry.info;
     final colorScheme = context.colorScheme;
+    final localizations = context.appLocalizations;
     if (info == null) {
       if (entry.phase == ProxyIpProbePhase.probing) {
         return const _ClippedRow(
           children: [
-            SkeletonPill(width: 28, height: 18),
-            SkeletonPill(width: 40, height: 18),
-            SkeletonPill(width: 58, height: 18),
+            SkeletonPill(width: 38, height: 18),
+            SkeletonPill(width: 54, height: 18),
+            SkeletonPill(width: 60, height: 18),
           ],
         );
       }
@@ -282,7 +432,7 @@ class _ProxyIpQualityContent extends ConsumerWidget {
         child: _ClippedRow(
           children: [
             _CompactTag(
-              label: context.appLocalizations.serviceFailed,
+              label: localizations.serviceFailed,
               background: colorScheme.errorContainer,
               foreground: colorScheme.onErrorContainer,
             ),
@@ -291,56 +441,220 @@ class _ProxyIpQualityContent extends ConsumerWidget {
       );
     }
 
-    final qualityState = entry.qualityReady
-        ? ref.watch(ipQualityProvider(info.ip))
-        : null;
-    final quality = qualityState?.value;
-    final qualityLoading =
-        !entry.qualityReady ||
-        (quality == null && (qualityState?.isLoading ?? false));
-    final countryCode = info.countryCode.trim().toUpperCase();
+    final regionTag = info.compactRegionLabel;
+    final typePart = info.ipType?.label(context) ?? localizations.ipTypeUnknown;
+    final originPart = switch (info.isBroadcast) {
+      true => localizations.ipBroadcast,
+      false => localizations.ipNative,
+      null => null,
+    };
+    final attributeTag = originPart == null
+        ? typePart
+        : '$typePart·$originPart';
+
+    final level = info.qualityLevel;
+    final scoreSuffix = info.fraudScore != null ? ' ${info.fraudScore}' : '';
+    final qualityTag =
+        '${localizations.ipQualityShort} ${level.label(context)}$scoreSuffix';
+
+    final (qualityBg, qualityFg) = switch (level) {
+      IpQualityLevel.good => (
+        colorScheme.successContainer,
+        colorScheme.onSuccessContainer,
+      ),
+      IpQualityLevel.normal => (
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurfaceVariant,
+      ),
+      IpQualityLevel.risky when info.isExtremeRisk => (
+        colorScheme.errorContainer,
+        colorScheme.onErrorContainer,
+      ),
+      IpQualityLevel.risky => (
+        colorScheme.warningContainer,
+        colorScheme.onWarningContainer,
+      ),
+    };
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => showIpQualitySheet(context, ip: info.ip),
+      onTap: () => _showIpPureDetailSheet(context, nodeName: nodeName),
       child: _ClippedRow(
         children: [
-          if (countryCode.isNotEmpty)
+          if (regionTag.isNotEmpty)
             _CompactTag(
-              label: countryCode,
+              label: regionTag,
               background: colorScheme.secondaryContainer,
               foreground: colorScheme.onSecondaryContainer,
             ),
-          if (quality != null) ...[
-            _CompactTag(
-              label: quality.type.label(context),
-              background: colorScheme.surfaceContainerHighest,
-              foreground: colorScheme.onSurfaceVariant,
-            ),
-            _CompactTag(
-              label:
-                  '${context.appLocalizations.ipQualityShort} ${quality.level.label(context)}',
-              background: switch (quality.level) {
-                IpQualityLevel.good => colorScheme.successContainer,
-                IpQualityLevel.normal => colorScheme.surfaceContainerHighest,
-                IpQualityLevel.risky => colorScheme.warningContainer,
-              },
-              foreground: switch (quality.level) {
-                IpQualityLevel.good => colorScheme.onSuccessContainer,
-                IpQualityLevel.normal => colorScheme.onSurfaceVariant,
-                IpQualityLevel.risky => colorScheme.onWarningContainer,
-              },
-            ),
-          ] else if (qualityLoading) ...[
-            const SkeletonPill(width: 38, height: 18),
-            const SkeletonPill(width: 54, height: 18),
-          ] else
-            _CompactTag(
-              label: context.appLocalizations.ipTypeUnknown,
-              background: colorScheme.surfaceContainerHighest,
-              foreground: colorScheme.onSurfaceVariant,
-            ),
+          _CompactTag(
+            label: attributeTag,
+            background: colorScheme.surfaceContainerHighest,
+            foreground: colorScheme.onSurfaceVariant,
+          ),
+          _CompactTag(
+            label: qualityTag,
+            background: qualityBg,
+            foreground: qualityFg,
+          ),
         ],
+      ),
+    );
+  }
+}
+
+Future<void> _showIpPureDetailSheet(
+  BuildContext context, {
+  required String nodeName,
+}) {
+  return showNestedSheet<void>(
+    context,
+    builder: (_) => _IpPureDetailSheet(nodeName: nodeName),
+  );
+}
+
+class _IpPureDetailSheet extends ConsumerWidget {
+  const _IpPureDetailSheet({required this.nodeName});
+
+  final String nodeName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final localizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final entry = ref.watch(
+      proxyIpProbeProvider.select((state) => state[nodeName]),
+    );
+    final isLoading = entry?.phase == ProxyIpProbePhase.probing;
+    final info = entry?.info;
+    final hideIp = ref.watch(
+      appSettingProvider.select((state) => state.hideIp),
+    );
+
+    final level = info?.qualityLevel;
+    final scoreColor = switch (level) {
+      IpQualityLevel.good => colorScheme.success,
+      IpQualityLevel.normal => null,
+      IpQualityLevel.risky when info?.isExtremeRisk ?? false =>
+        colorScheme.error,
+      IpQualityLevel.risky => colorScheme.warning,
+      null => null,
+    };
+    final scoreText = switch ((info?.fraudScore, level)) {
+      (final int score, final IpQualityLevel level) =>
+        '$score / 100 (${level.label(context)})',
+      (null, final IpQualityLevel level) => level.label(context),
+      _ => '—',
+    };
+    final typeText = info == null
+        ? '—'
+        : (info.ipType?.label(context) ?? localizations.ipTypeUnknown);
+    final originText = switch (info?.isBroadcast) {
+      true => localizations.ipBroadcast,
+      false => localizations.ipNative,
+      null => null,
+    };
+
+    final countryText = info?.countryLabel;
+    final regionText = info?.regionLabel;
+    final cityText = info?.city;
+    final postalCodeText = info?.postalCode;
+    final timezoneText = info?.timezone;
+    final coordinatesText = info?.coordinatesLabel;
+    final locationRows = <Widget>[
+      if (countryText != null)
+        DetailRow(title: localizations.ipCountry, value: Text(countryText)),
+      if (regionText != null)
+        DetailRow(title: localizations.ipRegion, value: Text(regionText)),
+      if (cityText != null)
+        DetailRow(title: localizations.ipCity, value: Text(cityText)),
+      if (postalCodeText != null)
+        DetailRow(
+          title: localizations.ipPostalCode,
+          value: Text(postalCodeText),
+        ),
+      if (timezoneText != null)
+        DetailRow(title: localizations.ipTimezone, value: Text(timezoneText)),
+      if (coordinatesText != null)
+        DetailRow(
+          title: localizations.ipCoordinates,
+          copyText: coordinatesText,
+          value: Text(coordinatesText),
+        ),
+    ];
+
+    final asnText = info?.asn != null ? 'AS${info!.asn}' : null;
+
+    return Scaffold(
+      title: localizations.outboundIp,
+      actions: [
+        AppBarActionButton(
+          data: IconButtonData(
+            glyph: AppGlyphs.refresh,
+            tooltip: localizations.ipQualityRetry,
+            isLoading: isLoading,
+            onPressed: () =>
+                ref.read(proxyIpProbeProvider.notifier).enqueue(nodeName),
+          ),
+        ),
+      ],
+      body: ListTextScope(
+        scale: ListTextScale.compact,
+        child: ListView(
+          shrinkWrap: true,
+          padding: context.listInsets.page().copyWith(
+            bottom: 20 + context.bottomInset,
+            top: context.contentTopPadding,
+          ),
+          children: [
+            generateSection(
+              title: localizations.basicInfo,
+              items: [
+                DetailRow(
+                  title: localizations.ipAddress,
+                  copyText: info?.ip,
+                  value: Text(
+                    info == null ? '—' : (hideIp ? _ipMask : info.ip),
+                  ),
+                ),
+                DetailRow(
+                  title: localizations.ipFraudScore,
+                  value: Text(scoreText, style: TextStyle(color: scoreColor)),
+                ),
+                DetailRow(title: localizations.ipType, value: Text(typeText)),
+                if (originText != null)
+                  DetailRow(
+                    title: localizations.ipOrigin,
+                    value: Text(originText),
+                  ),
+              ],
+            ),
+            if (locationRows.isNotEmpty)
+              generateSection(
+                title: localizations.ipLocation,
+                items: locationRows,
+              ),
+            generateSection(
+              title: localizations.network,
+              items: [
+                DetailRow(
+                  title: localizations.ipOrganization,
+                  copyText: info?.asOrganization,
+                  value: Text(info?.asOrganization ?? '—'),
+                ),
+                DetailRow(
+                  title: localizations.ipAsn,
+                  copyText: asnText,
+                  value: Text(asnText ?? '—'),
+                ),
+                DetailRow(
+                  title: localizations.ipQualitySource,
+                  value: const Text(_ipPureSourceLabel),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
