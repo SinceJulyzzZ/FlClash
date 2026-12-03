@@ -4338,4 +4338,37 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.';
+
+  @override
+  String get ipFraudScore => 'Score de risque';
+
+  @override
+  String get ipOrigin => 'Origine IP';
+
+  @override
+  String get ipNative => 'Natif';
+
+  @override
+  String get ipBroadcast => 'Diffusé';
+
+  @override
+  String get ipLocation => 'Localisation';
+
+  @override
+  String get ipCountry => 'Pays / Région';
+
+  @override
+  String get ipRegion => 'Région';
+
+  @override
+  String get ipCity => 'Ville';
+
+  @override
+  String get ipPostalCode => 'Code postal';
+
+  @override
+  String get ipTimezone => 'Fuseau horaire';
+
+  @override
+  String get ipCoordinates => 'Coordonnées';
 }

@@ -1235,5 +1235,16 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "ipFraudScore": "Puntuación de riesgo",
+  "ipOrigin": "Origen de IP",
+  "ipNative": "Nativa",
+  "ipBroadcast": "Broadcast",
+  "ipLocation": "Ubicación",
+  "ipCountry": "País / Región",
+  "ipRegion": "Región",
+  "ipCity": "Ciudad",
+  "ipPostalCode": "Código postal",
+  "ipTimezone": "Zona horaria",
+  "ipCoordinates": "Coordenadas"
 }

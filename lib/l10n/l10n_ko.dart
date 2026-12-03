@@ -4161,4 +4161,37 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get ipFraudScore => '위험 점수';
+
+  @override
+  String get ipOrigin => 'IP 출처';
+
+  @override
+  String get ipNative => '네이티브';
+
+  @override
+  String get ipBroadcast => '브로드캐스트';
+
+  @override
+  String get ipLocation => '위치';
+
+  @override
+  String get ipCountry => '국가 / 지역';
+
+  @override
+  String get ipRegion => '주 / 지역';
+
+  @override
+  String get ipCity => '도시';
+
+  @override
+  String get ipPostalCode => '우편번호';
+
+  @override
+  String get ipTimezone => '시간대';
+
+  @override
+  String get ipCoordinates => '좌표';
 }

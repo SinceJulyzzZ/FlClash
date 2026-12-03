@@ -1,7 +1,6 @@
 import 'package:fl_clash/custom/proxy_ip_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/card.dart';
@@ -28,6 +27,73 @@ class _SeededProxyIpProbe extends ProxyIpProbeNotifier {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('IpPureInfo.tryParseJson parses full IPPure MyIP-Info-API payload', () {
+    const payload = '''
+{
+  "ip": "74.50.96.158",
+  "asn": 29802,
+  "asOrganization": "HIVELOCITY, Inc.",
+  "country": "United States",
+  "countryCode": "US",
+  "region": "California",
+  "regionCode": "CA",
+  "city": "Los Angeles",
+  "timezone": "America/Los_Angeles",
+  "longitude": "-118.2666",
+  "latitude": "34.0559",
+  "postalCode": "90017",
+  "fraudScore": 37,
+  "isResidential": false,
+  "isBroadcast": false
+}
+''';
+    final info = IpPureInfo.tryParseJson(payload);
+
+    expect(info, isNotNull);
+    expect(info!.ip, '74.50.96.158');
+    expect(info.asn, 29802);
+    expect(info.asOrganization, 'HIVELOCITY, Inc.');
+    expect(info.countryCode, 'US');
+    expect(info.compactRegionLabel, 'US·CA');
+    expect(info.countryLabel, 'United States (US)');
+    expect(info.regionLabel, 'California (CA)');
+    expect(info.city, 'Los Angeles');
+    expect(info.postalCode, '90017');
+    expect(info.timezone, 'America/Los_Angeles');
+    expect(info.coordinatesLabel, '34.0559, -118.2666');
+    expect(info.ipType, IpType.hosting);
+    expect(info.isBroadcast, isFalse);
+    expect(info.fraudScore, 37);
+    expect(info.qualityLevel, IpQualityLevel.good);
+    expect(info.isExtremeRisk, isFalse);
+  });
+
+  test('IpPureInfo handles thresholds, compact region dedupe, and bad JSON', () {
+    expect(IpPureInfo.tryParseJson(''), isNull);
+    expect(IpPureInfo.tryParseJson('not-json'), isNull);
+    expect(IpPureInfo.tryParseJson('{"countryCode":"US"}'), isNull);
+
+    final hk = IpPureInfo.tryParseJson(
+      '{"ip":"1.1.1.1","countryCode":"hk","regionCode":"HK","isResidential":true,"fraudScore":55}',
+    );
+    expect(hk?.compactRegionLabel, 'HK');
+    expect(hk?.ipType, IpType.residential);
+    expect(hk?.qualityLevel, IpQualityLevel.normal);
+    expect(hk?.isExtremeRisk, isFalse);
+
+    final high = IpPureInfo.tryParseJson(
+      '{"ip":"1.1.1.2","countryCode":"SG","isResidential":false,"isBroadcast":true,"fraudScore":74}',
+    );
+    expect(high?.qualityLevel, IpQualityLevel.risky);
+    expect(high?.isExtremeRisk, isFalse);
+
+    final extreme = IpPureInfo.tryParseJson(
+      '{"ip":"1.1.1.3","countryCode":"SG","isResidential":false,"isBroadcast":true,"fraudScore":88}',
+    );
+    expect(extreme?.qualityLevel, IpQualityLevel.risky);
+    expect(extreme?.isExtremeRisk, isTrue);
+  });
+
   test('ignores non-dialing built-in outbounds', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -49,8 +115,13 @@ void main() {
             'node-a': ProxyIpProbeEntry(phase: ProxyIpProbePhase.probing),
             'node-b': ProxyIpProbeEntry(
               phase: ProxyIpProbePhase.probing,
-              info: IpInfo(ip: '1.1.1.1', countryCode: 'US'),
-              qualityReady: true,
+              info: IpPureInfo(
+                ip: '1.1.1.1',
+                countryCode: 'US',
+                regionCode: 'CA',
+                isResidential: true,
+                fraudScore: 12,
+              ),
             ),
           }),
         ),
@@ -63,14 +134,14 @@ void main() {
     final state = container.read(proxyIpProbeProvider);
     expect(state.containsKey('node-a'), isFalse);
     expect(state['node-b']?.phase, ProxyIpProbePhase.ready);
-    expect(state['node-b']?.info?.countryCode, 'US');
+    expect(state['node-b']?.info?.compactRegionLabel, 'US·CA');
   });
 
   for (final type in ProxyCardType.values) {
     testWidgets(
-      'ProxyCard (${type.name}) renders country, IP type, and IP quality row',
+      'ProxyCard (${type.name}) renders IPPure pills and opens full detail sheet',
       (tester) async {
-        const ip = '203.0.113.10';
+        const ip = '74.50.96.158';
         final container = ProviderContainer(
           overrides: [
             profilesProvider.overrideWith(TestProfiles.new),
@@ -83,17 +154,25 @@ void main() {
               () => _SeededProxyIpProbe(const {
                 'US Node': ProxyIpProbeEntry(
                   phase: ProxyIpProbePhase.ready,
-                  info: IpInfo(ip: ip, countryCode: 'us'),
-                  qualityReady: true,
+                  info: IpPureInfo(
+                    ip: ip,
+                    asn: 29802,
+                    asOrganization: 'HIVELOCITY, Inc.',
+                    country: 'United States',
+                    countryCode: 'US',
+                    region: 'California',
+                    regionCode: 'CA',
+                    city: 'Los Angeles',
+                    timezone: 'America/Los_Angeles',
+                    longitude: '-118.2666',
+                    latitude: '34.0559',
+                    postalCode: '90017',
+                    fraudScore: 37,
+                    isResidential: false,
+                    isBroadcast: false,
+                  ),
                 ),
               }),
-            ),
-            ipQualityProvider(ip).overrideWith(
-              (ref) async => const IpQuality(
-                ip: ip,
-                source: IpQualitySource.ipApiCom,
-                type: IpType.residential,
-              ),
             ),
           ],
         );
@@ -130,9 +209,28 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('US'), findsOneWidget);
-        expect(find.text('住宅'), findsOneWidget);
-        expect(find.text('质量 优'), findsOneWidget);
+        expect(find.text('US·CA'), findsOneWidget);
+        expect(find.text('机房·原生'), findsOneWidget);
+        expect(find.text('质量 优 37'), findsOneWidget);
+
+        await tester.tap(find.text('质量 优 37'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ip), findsOneWidget);
+        expect(find.text('37 / 100 (优)'), findsOneWidget);
+        expect(find.text('United States (US)'), findsOneWidget);
+        expect(find.text('California (CA)'), findsOneWidget);
+        expect(find.text('Los Angeles'), findsOneWidget);
+        expect(find.text('90017'), findsOneWidget);
+        expect(find.text('America/Los_Angeles'), findsOneWidget);
+        expect(find.text('34.0559, -118.2666'), findsOneWidget);
+
+        await tester.drag(find.byType(ListView), const Offset(0, -300));
+        await tester.pumpAndSettle();
+
+        expect(find.text('HIVELOCITY, Inc.'), findsOneWidget);
+        expect(find.text('AS29802'), findsOneWidget);
+        expect(find.text('IPPure'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

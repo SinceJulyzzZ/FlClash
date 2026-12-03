@@ -4285,4 +4285,37 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get ipFraudScore => 'Оценка риска';
+
+  @override
+  String get ipOrigin => 'Происхождение IP';
+
+  @override
+  String get ipNative => 'Нативный';
+
+  @override
+  String get ipBroadcast => 'Анонсированный';
+
+  @override
+  String get ipLocation => 'Местоположение';
+
+  @override
+  String get ipCountry => 'Страна / Регион';
+
+  @override
+  String get ipRegion => 'Регион';
+
+  @override
+  String get ipCity => 'Город';
+
+  @override
+  String get ipPostalCode => 'Почтовый индекс';
+
+  @override
+  String get ipTimezone => 'Часовой пояс';
+
+  @override
+  String get ipCoordinates => 'Координаты';
 }

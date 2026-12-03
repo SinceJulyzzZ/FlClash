@@ -7529,6 +7529,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @ipFraudScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraud score'**
+  String get ipFraudScore;
+
+  /// No description provided for @ipOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'IP origin'**
+  String get ipOrigin;
+
+  /// No description provided for @ipNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get ipNative;
+
+  /// No description provided for @ipBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get ipBroadcast;
+
+  /// No description provided for @ipLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get ipLocation;
+
+  /// No description provided for @ipCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country / Region'**
+  String get ipCountry;
+
+  /// No description provided for @ipRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get ipRegion;
+
+  /// No description provided for @ipCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get ipCity;
+
+  /// No description provided for @ipPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get ipPostalCode;
+
+  /// No description provided for @ipTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Timezone'**
+  String get ipTimezone;
+
+  /// No description provided for @ipCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get ipCoordinates;
 }
 
 class _AppLocalizationsDelegate

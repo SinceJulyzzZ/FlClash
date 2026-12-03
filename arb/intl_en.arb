@@ -1421,5 +1421,16 @@
       }
     }
   },
-  "httpConditionTip": "Conditions on one field match any of them, on different fields all."
+  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "ipFraudScore": "Fraud score",
+  "ipOrigin": "IP origin",
+  "ipNative": "Native",
+  "ipBroadcast": "Broadcast",
+  "ipLocation": "Location",
+  "ipCountry": "Country / Region",
+  "ipRegion": "Region",
+  "ipCity": "City",
+  "ipPostalCode": "Postal code",
+  "ipTimezone": "Timezone",
+  "ipCoordinates": "Coordinates"
 }

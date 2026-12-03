@@ -4335,4 +4335,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get ipFraudScore => 'Puntuación de riesgo';
+
+  @override
+  String get ipOrigin => 'Origen de IP';
+
+  @override
+  String get ipNative => 'Nativa';
+
+  @override
+  String get ipBroadcast => 'Broadcast';
+
+  @override
+  String get ipLocation => 'Ubicación';
+
+  @override
+  String get ipCountry => 'País / Región';
+
+  @override
+  String get ipRegion => 'Región';
+
+  @override
+  String get ipCity => 'Ciudad';
+
+  @override
+  String get ipPostalCode => 'Código postal';
+
+  @override
+  String get ipTimezone => 'Zona horaria';
+
+  @override
+  String get ipCoordinates => 'Coordenadas';
 }

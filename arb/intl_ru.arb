@@ -1235,5 +1235,16 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "ipFraudScore": "Оценка риска",
+  "ipOrigin": "Происхождение IP",
+  "ipNative": "Нативный",
+  "ipBroadcast": "Анонсированный",
+  "ipLocation": "Местоположение",
+  "ipCountry": "Страна / Регион",
+  "ipRegion": "Регион",
+  "ipCity": "Город",
+  "ipPostalCode": "Почтовый индекс",
+  "ipTimezone": "Часовой пояс",
+  "ipCoordinates": "Координаты"
 }

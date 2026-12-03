@@ -4036,4 +4036,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get ipFraudScore => '风险评分';
+
+  @override
+  String get ipOrigin => '来源属性';
+
+  @override
+  String get ipNative => '原生';
+
+  @override
+  String get ipBroadcast => '广播';
+
+  @override
+  String get ipLocation => '地理位置';
+
+  @override
+  String get ipCountry => '国家 / 地区';
+
+  @override
+  String get ipRegion => '州 / 省';
+
+  @override
+  String get ipCity => '城市';
+
+  @override
+  String get ipPostalCode => '邮编';
+
+  @override
+  String get ipTimezone => '时区';
+
+  @override
+  String get ipCoordinates => '坐标';
 }

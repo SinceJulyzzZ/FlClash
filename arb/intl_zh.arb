@@ -1235,5 +1235,16 @@
   "selectHttpRequestHint": "这里会显示它的请求、响应和耗时",
   "httpConditionShows": "将筛出 {count} 个请求",
   "httpConditionValuesIn": "当前请求里的{field}",
-  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。"
+  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。",
+  "ipFraudScore": "风险评分",
+  "ipOrigin": "来源属性",
+  "ipNative": "原生",
+  "ipBroadcast": "广播",
+  "ipLocation": "地理位置",
+  "ipCountry": "国家 / 地区",
+  "ipRegion": "州 / 省",
+  "ipCity": "城市",
+  "ipPostalCode": "邮编",
+  "ipTimezone": "时区",
+  "ipCoordinates": "坐标"
 }

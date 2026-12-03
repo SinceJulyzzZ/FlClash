@@ -4083,4 +4083,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get ipFraudScore => 'リスクスコア';
+
+  @override
+  String get ipOrigin => 'IP 種別';
+
+  @override
+  String get ipNative => 'ネイティブ';
+
+  @override
+  String get ipBroadcast => 'ブロードキャスト';
+
+  @override
+  String get ipLocation => '位置情報';
+
+  @override
+  String get ipCountry => '国 / 地域';
+
+  @override
+  String get ipRegion => '州・地域';
+
+  @override
+  String get ipCity => '都市';
+
+  @override
+  String get ipPostalCode => '郵便番号';
+
+  @override
+  String get ipTimezone => 'タイムゾーン';
+
+  @override
+  String get ipCoordinates => '座標';
 }
