@@ -1564,5 +1564,16 @@
   "certificate": "인증서",
   "mitmNoCertificateTip": "HTTPS를 복호화하려면 FlClash가 이 기기에서 생성하는 루트 인증서가 필요합니다.",
   "generate": "생성",
-  "mitmTrustNotGenerated": "생성되지 않음"
+  "mitmTrustNotGenerated": "생성되지 않음",
+  "ipFraudScore": "위험 점수",
+  "ipOrigin": "IP 출처",
+  "ipNative": "네이티브",
+  "ipBroadcast": "브로드캐스트",
+  "ipLocation": "위치",
+  "ipCountry": "국가 / 지역",
+  "ipRegion": "주 / 지역",
+  "ipCity": "도시",
+  "ipPostalCode": "우편번호",
+  "ipTimezone": "시간대",
+  "ipCoordinates": "좌표"
 }

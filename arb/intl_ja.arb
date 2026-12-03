@@ -1564,5 +1564,16 @@
   "certificate": "証明書",
   "mitmNoCertificateTip": "HTTPS の復号には、FlClash がこの端末で生成するルート証明書が必要です。",
   "generate": "生成",
-  "mitmTrustNotGenerated": "未生成"
+  "mitmTrustNotGenerated": "未生成",
+  "ipFraudScore": "リスクスコア",
+  "ipOrigin": "IP 種別",
+  "ipNative": "ネイティブ",
+  "ipBroadcast": "ブロードキャスト",
+  "ipLocation": "位置情報",
+  "ipCountry": "国 / 地域",
+  "ipRegion": "州・地域",
+  "ipCity": "都市",
+  "ipPostalCode": "郵便番号",
+  "ipTimezone": "タイムゾーン",
+  "ipCoordinates": "座標"
 }

@@ -1564,5 +1564,16 @@
   "certificate": "Certificado",
   "mitmNoCertificateTip": "Descifrar HTTPS requiere un certificado raíz que FlClash genera en este dispositivo.",
   "generate": "Generar",
-  "mitmTrustNotGenerated": "No generado"
+  "mitmTrustNotGenerated": "No generado",
+  "ipFraudScore": "Puntuación de riesgo",
+  "ipOrigin": "Origen de IP",
+  "ipNative": "Nativa",
+  "ipBroadcast": "Broadcast",
+  "ipLocation": "Ubicación",
+  "ipCountry": "País / Región",
+  "ipRegion": "Región",
+  "ipCity": "Ciudad",
+  "ipPostalCode": "Código postal",
+  "ipTimezone": "Zona horaria",
+  "ipCoordinates": "Coordenadas"
 }

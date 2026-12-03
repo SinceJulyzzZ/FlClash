@@ -1769,5 +1769,16 @@
   "certificate": "Certificate",
   "mitmNoCertificateTip": "Decrypting HTTPS needs a root certificate that FlClash generates on this device.",
   "generate": "Generate",
-  "mitmTrustNotGenerated": "Not generated"
+  "mitmTrustNotGenerated": "Not generated",
+  "ipFraudScore": "Fraud score",
+  "ipOrigin": "IP origin",
+  "ipNative": "Native",
+  "ipBroadcast": "Broadcast",
+  "ipLocation": "Location",
+  "ipCountry": "Country / Region",
+  "ipRegion": "Region",
+  "ipCity": "City",
+  "ipPostalCode": "Postal code",
+  "ipTimezone": "Timezone",
+  "ipCoordinates": "Coordinates"
 }

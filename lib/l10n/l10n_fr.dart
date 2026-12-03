@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -781,8 +782,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Fermer les $count connexions actives ? Les applications qui les utilisent se reconnectent d\'elles-mêmes, mais les téléchargements et appels en cours peuvent être coupés.',
-      one:
-          'Fermer la connexion active ? L\'application qui l\'utilise se reconnecte d\'elle-même, mais un téléchargement ou un appel en cours peut être coupé.',
+      one: 'Fermer la connexion active ? L\'application qui l\'utilise se reconnecte d\'elle-même, mais un téléchargement ou un appel en cours peut être coupé.',
     );
     return '$_temp0';
   }
@@ -5443,8 +5443,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count entrées de cet abonnement ont été ignorées. Vous pouvez l’approuver dans ses réglages.',
-      one:
-          '1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.',
+      one: '1 entrée de cet abonnement a été ignorée. Vous pouvez l’approuver dans ses réglages.',
     );
     return '$_temp0';
   }
@@ -5476,4 +5475,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Non généré';
+
+  @override
+  String get ipFraudScore => 'Score de risque';
+
+  @override
+  String get ipOrigin => 'Origine IP';
+
+  @override
+  String get ipNative => 'Natif';
+
+  @override
+  String get ipBroadcast => 'Diffusé';
+
+  @override
+  String get ipLocation => 'Localisation';
+
+  @override
+  String get ipCountry => 'Pays / Région';
+
+  @override
+  String get ipRegion => 'Région';
+
+  @override
+  String get ipCity => 'Ville';
+
+  @override
+  String get ipPostalCode => 'Code postal';
+
+  @override
+  String get ipTimezone => 'Fuseau horaire';
+
+  @override
+  String get ipCoordinates => 'Coordonnées';
 }
