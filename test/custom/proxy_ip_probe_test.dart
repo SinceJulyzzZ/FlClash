@@ -211,12 +211,26 @@ void main() {
 
         expect(find.text('US·CA'), findsOneWidget);
         expect(find.text('机房·原生'), findsOneWidget);
+        expect(find.text(ip), findsOneWidget);
         expect(find.text('质量 优 37'), findsOneWidget);
+
+        final regionRect = tester.getRect(find.text('US·CA'));
+        final attrRect = tester.getRect(find.text('机房·原生'));
+        final ipRect = tester.getRect(find.text(ip));
+        final qualityRect = tester.getRect(find.text('质量 优 37'));
+
+        expect(attrRect.left, greaterThanOrEqualTo(regionRect.right));
+        expect(ipRect.top, greaterThanOrEqualTo(regionRect.bottom));
+        expect(qualityRect.top, greaterThanOrEqualTo(regionRect.bottom));
+        expect(ipRect.right, lessThanOrEqualTo(qualityRect.left));
 
         await tester.tap(find.text('质量 优 37'));
         await tester.pumpAndSettle();
 
-        expect(find.text(ip), findsOneWidget);
+        expect(
+          find.descendant(of: find.byType(ListView), matching: find.text(ip)),
+          findsOneWidget,
+        );
         expect(find.text('37 / 100 (优)'), findsOneWidget);
         expect(find.text('United States (US)'), findsOneWidget);
         expect(find.text('California (CA)'), findsOneWidget);
@@ -235,4 +249,134 @@ void main() {
       },
     );
   }
+
+  testWidgets('ProxyCard masks IP when hideIp is enabled', (tester) async {
+    const ip = '74.50.96.158';
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        appSettingProvider.overrideWithBuild(
+          (_, _) => const AppSettingProps(hideIp: true),
+        ),
+        proxyIpProbeProvider.overrideWith(
+          () => _SeededProxyIpProbe(const {
+            'US Node': ProxyIpProbeEntry(
+              phase: ProxyIpProbePhase.ready,
+              info: IpPureInfo(
+                ip: ip,
+                countryCode: 'US',
+                regionCode: 'CA',
+                isResidential: true,
+                isBroadcast: false,
+                fraudScore: 10,
+              ),
+            ),
+          }),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).value = const Size(900, 600);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          locale: const Locale('zh'),
+          homeBuilder: (child) => HostScaffold(body: child),
+          child: Builder(
+            builder: (_) => SizedBox(
+              width: 240,
+              height: getItemHeight(ProxyCardType.standard),
+              child: const ProxyCard(
+                groupName: 'group',
+                testUrl: _testUrl,
+                proxy: Proxy(name: 'US Node', type: 'Shadowsocks'),
+                groupType: GroupType.Selector,
+                type: ProxyCardType.standard,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('*****'), findsOneWidget);
+    expect(find.text(ip), findsNothing);
+    expect(find.text('质量 优 10'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'ProxyCard handles narrow width, IPv6, probing, and failed states cleanly',
+    (tester) async {
+      const ipv6 = '2001:0db8:85a3:0000:0000:8a2e:0370:7334';
+      final container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          proxyIpProbeProvider.overrideWith(
+            () => _SeededProxyIpProbe(const {
+              'IPv6 Node': ProxyIpProbeEntry(
+                phase: ProxyIpProbePhase.ready,
+                info: IpPureInfo(
+                  ip: ipv6,
+                  countryCode: 'US',
+                  regionCode: 'CA',
+                  isResidential: false,
+                  isBroadcast: true,
+                  fraudScore: 88,
+                ),
+              ),
+              'Probing Node': ProxyIpProbeEntry(
+                phase: ProxyIpProbePhase.probing,
+              ),
+              'Failed Node': ProxyIpProbeEntry(phase: ProxyIpProbePhase.failed),
+            }),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      globalState.container = container;
+      container.read(viewSizeProvider.notifier).value = const Size(900, 600);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            locale: const Locale('ru'),
+            homeBuilder: (child) => HostScaffold(body: child),
+            child: Builder(
+              builder: (_) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final name in const [
+                    'IPv6 Node',
+                    'Probing Node',
+                    'Failed Node',
+                  ])
+                    SizedBox(
+                      width: 110,
+                      height: getItemHeight(ProxyCardType.compact),
+                      child: ProxyCard(
+                        groupName: 'group',
+                        testUrl: _testUrl,
+                        proxy: Proxy(name: name, type: 'Shadowsocks'),
+                        groupType: GroupType.Selector,
+                        type: ProxyCardType.compact,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text(ipv6), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
