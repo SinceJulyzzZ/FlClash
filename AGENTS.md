@@ -10,6 +10,7 @@ Read these files before making changes:
 - [.agents/project.md](.agents/project.md): project overview, versions, and build dependencies.
 - [.agents/commands.md](.agents/commands.md): build, development, code generation, and test commands.
 - [.agents/rules.md](.agents/rules.md): lint, testing, generated-code, and workflow rules.
+- [CUSTOM.md](CUSTOM.md): this fork's goals, minimal-intrusion rules, custom feature inventory, and upstream sync workflow.
 
 Read these only when the task touches their area:
 
