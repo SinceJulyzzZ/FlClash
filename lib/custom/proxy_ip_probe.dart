@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -12,8 +13,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const proxyIpInfoRowHeight = 20.0;
+const _proxyIpInfoLineGap = 4.0;
+const _proxyIpInfoBlockHeight = proxyIpInfoRowHeight * 2 + _proxyIpInfoLineGap;
 const proxyIpInfoRowGap = 6.0;
-const proxyIpInfoExtraHeight = proxyIpInfoRowHeight + proxyIpInfoRowGap;
+const proxyIpInfoExtraHeight = _proxyIpInfoBlockHeight + proxyIpInfoRowGap;
 
 const ipPureInfoUrl = 'https://my.ippure.com/v1/info';
 const _ipPureSourceLabel = 'IPPure';
@@ -397,7 +400,8 @@ class ProxyIpQualityRow extends ConsumerWidget {
         : ref.watch(proxyIpProbeProvider.select((state) => state[nodeName]));
 
     return SizedBox(
-      height: proxyIpInfoRowHeight,
+      width: double.infinity,
+      height: _proxyIpInfoBlockHeight,
       child: entry == null
           ? const SizedBox.shrink()
           : _ProxyIpQualityContent(nodeName: nodeName, entry: entry),
@@ -418,28 +422,59 @@ class _ProxyIpQualityContent extends ConsumerWidget {
     final localizations = context.appLocalizations;
     if (info == null) {
       if (entry.phase == ProxyIpProbePhase.probing) {
-        return const _ClippedRow(
+        return const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: _proxyIpInfoLineGap,
           children: [
-            SkeletonPill(width: 38, height: 18),
-            SkeletonPill(width: 54, height: 18),
-            SkeletonPill(width: 60, height: 18),
+            SizedBox(
+              height: proxyIpInfoRowHeight,
+              child: _ClippedRow(
+                children: [
+                  SkeletonPill(width: 38, height: 18),
+                  SkeletonPill(width: 54, height: 18),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: proxyIpInfoRowHeight,
+              child: _IpAndQualityRow(
+                leading: SkeletonPill(width: 84, height: 14),
+                trailing: SkeletonPill(width: 58, height: 18),
+              ),
+            ),
           ],
         );
       }
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => ref.read(proxyIpProbeProvider.notifier).enqueue(nodeName),
-        child: _ClippedRow(
-          children: [
-            _CompactTag(
-              label: localizations.serviceFailed,
-              background: colorScheme.errorContainer,
-              foreground: colorScheme.onErrorContainer,
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: SizedBox(
+            height: proxyIpInfoRowHeight,
+            child: _ClippedRow(
+              children: [
+                _CompactTag(
+                  label: localizations.serviceFailed,
+                  background: colorScheme.errorContainer,
+                  foreground: colorScheme.onErrorContainer,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
+
+    final hideIp = ref.watch(
+      appSettingProvider.select((state) => state.hideIp),
+    );
+    final shownIp = hideIp ? _ipMask : info.ip;
+    final baseIpStyle = AppTextStyle.caption2
+        .of(context)
+        .copyWith(color: colorScheme.onSurfaceVariant);
+    final ipStyle = hideIp ? baseIpStyle.toJetBrainsMono : baseIpStyle;
 
     final regionTag = info.compactRegionLabel;
     final typePart = info.ipType?.label(context) ?? localizations.ipTypeUnknown;
@@ -479,23 +514,44 @@ class _ProxyIpQualityContent extends ConsumerWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _showIpPureDetailSheet(context, nodeName: nodeName),
-      child: _ClippedRow(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _proxyIpInfoLineGap,
         children: [
-          if (regionTag.isNotEmpty)
-            _CompactTag(
-              label: regionTag,
-              background: colorScheme.secondaryContainer,
-              foreground: colorScheme.onSecondaryContainer,
+          SizedBox(
+            height: proxyIpInfoRowHeight,
+            child: _ClippedRow(
+              children: [
+                if (regionTag.isNotEmpty)
+                  _CompactTag(
+                    label: regionTag,
+                    background: colorScheme.secondaryContainer,
+                    foreground: colorScheme.onSecondaryContainer,
+                  ),
+                _CompactTag(
+                  label: attributeTag,
+                  background: colorScheme.surfaceContainerHighest,
+                  foreground: colorScheme.onSurfaceVariant,
+                ),
+              ],
             ),
-          _CompactTag(
-            label: attributeTag,
-            background: colorScheme.surfaceContainerHighest,
-            foreground: colorScheme.onSurfaceVariant,
           ),
-          _CompactTag(
-            label: qualityTag,
-            background: qualityBg,
-            foreground: qualityFg,
+          SizedBox(
+            height: proxyIpInfoRowHeight,
+            child: _IpAndQualityRow(
+              leading: Text(
+                shownIp,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ipStyle,
+              ),
+              trailing: _CompactTag(
+                label: qualityTag,
+                background: qualityBg,
+                foreground: qualityFg,
+              ),
+            ),
           ),
         ],
       ),
@@ -682,6 +738,76 @@ class _ClippedRow extends StatelessWidget {
   }
 }
 
+enum _IpQualityRowSlot { leading, trailing }
+
+class _IpAndQualityRow extends StatelessWidget {
+  const _IpAndQualityRow({required this.leading, required this.trailing});
+
+  final Widget leading;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomMultiChildLayout(
+      delegate: _IpAndQualityRowDelegate(
+        textDirection: Directionality.of(context),
+        spacing: 6,
+      ),
+      children: [
+        LayoutId(id: _IpQualityRowSlot.leading, child: leading),
+        LayoutId(id: _IpQualityRowSlot.trailing, child: trailing),
+      ],
+    );
+  }
+}
+
+class _IpAndQualityRowDelegate extends MultiChildLayoutDelegate {
+  _IpAndQualityRowDelegate({
+    required this.textDirection,
+    required this.spacing,
+  });
+
+  final TextDirection textDirection;
+  final double spacing;
+
+  @override
+  void performLayout(Size size) {
+    final trailingSize = layoutChild(
+      _IpQualityRowSlot.trailing,
+      BoxConstraints.loose(size),
+    );
+    final leadingMaxWidth = math.max(
+      0.0,
+      size.width - trailingSize.width - spacing,
+    );
+    final leadingSize = layoutChild(
+      _IpQualityRowSlot.leading,
+      BoxConstraints(maxWidth: leadingMaxWidth, maxHeight: size.height),
+    );
+    final leadingY = (size.height - leadingSize.height) / 2;
+    final trailingY = (size.height - trailingSize.height) / 2;
+    if (textDirection == TextDirection.rtl) {
+      positionChild(
+        _IpQualityRowSlot.leading,
+        Offset(size.width - leadingSize.width, leadingY),
+      );
+      positionChild(_IpQualityRowSlot.trailing, Offset(0, trailingY));
+    } else {
+      positionChild(_IpQualityRowSlot.leading, Offset(0, leadingY));
+      positionChild(
+        _IpQualityRowSlot.trailing,
+        Offset(size.width - trailingSize.width, trailingY),
+      );
+    }
+  }
+
+  @override
+  bool shouldRelayout(_IpAndQualityRowDelegate oldDelegate) {
+    return oldDelegate.textDirection != textDirection ||
+        oldDelegate.spacing != spacing;
+  }
+}
+
 class _CompactTag extends StatelessWidget {
   const _CompactTag({
     required this.label,
@@ -695,17 +821,24 @@ class _CompactTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      alignment: Alignment.center,
-      decoration: ShapeDecoration(color: background, shape: AppShape.full),
-      child: Text(
-        label,
-        maxLines: 1,
-        style: AppTextStyle.caption2
-            .of(context, emphasized: true)
-            .copyWith(color: foreground, height: 1.0),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(color: background, shape: AppShape.full),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.caption2
+                  .of(context, emphasized: true)
+                  .copyWith(color: foreground, height: 1.0),
+            ),
+          ),
+        ),
       ),
     );
   }
