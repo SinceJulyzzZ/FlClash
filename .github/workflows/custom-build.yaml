@@ -40,9 +40,13 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: '3.50.1'
-  GO_VERSION: '1.27.1'
+  FLUTTER_VERSION: '3.50.3'
+  GO_VERSION: '1.27.3'
+  LLVM_MINGW_VERSION: '20261104'
+  LLVM_MINGW_SHA256: 7d7f8387a8706639b0b47a629d6e23f8b3ef9acce67e9832b8cd4c5bb2816eab
   NDK_VERSION: r28c
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
 
 jobs:
   prepare:
@@ -112,7 +116,7 @@ jobs:
             entries=$(jq -c '. + [{"platform":"android","os":"ubuntu-latest","arch":""}]' <<< "$entries")
           fi
           if [[ "$BUILD_WINDOWS_X64" == "true" ]]; then
-            entries=$(jq -c '. + [{"platform":"windows","os":"windows-2022","arch":"amd64"}]' <<< "$entries")
+            entries=$(jq -c '. + [{"platform":"windows","os":"windows-2022","arch":"amd64","flutter-channel":"master"}]' <<< "$entries")
           fi
           if [[ "$BUILD_WINDOWS_ARM64" == "true" ]]; then
             entries=$(jq -c '. + [{"platform":"windows","os":"windows-11-arm","arch":"arm64","flutter-channel":"master"}]' <<< "$entries")
@@ -121,7 +125,7 @@ jobs:
             entries=$(jq -c '. + [{"platform":"macos","os":"macos-latest","arch":"arm64"}]' <<< "$entries")
           fi
           if [[ "$BUILD_MACOS_INTEL" == "true" ]]; then
-            entries=$(jq -c '. + [{"platform":"macos","os":"macos-15-intel","arch":"amd64"}]' <<< "$entries")
+            entries=$(jq -c '. + [{"platform":"macos","os":"macos-latest","arch":"amd64"}]' <<< "$entries")
           fi
 
           if [[ "$entries" == "[]" ]]; then
@@ -182,13 +186,6 @@ jobs:
             echo "KEYSTORE secrets not set; falling back to debug signing (.dev suffix)."
           fi
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: true
-          cache-dependency-path: core/go.sum
-
       - name: Setup Gradle
         if: matrix.platform == 'android'
         uses: gradle/actions/setup-gradle@v6
@@ -196,6 +193,14 @@ jobs:
       - name: Enable git long paths (Windows)
         if: startsWith(matrix.os, 'windows')
         run: git config --global core.longpaths true
+
+      - name: Install NASM
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: bash
+        run: |
+          choco install nasm --no-progress -y > /dev/null
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -219,6 +224,25 @@ jobs:
           add-to-path: true
           link-to-sdk: true
 
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+
+      - name: Setup llvm-mingw
+        if: startsWith(matrix.os, 'windows-11-arm')
+        shell: pwsh
+        run: |
+          $name = "llvm-mingw-$env:LLVM_MINGW_VERSION-ucrt-aarch64"
+          $zip = "$env:RUNNER_TEMP\$name.zip"
+          Invoke-WebRequest -Uri "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile $zip
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $env:LLVM_MINGW_SHA256) { throw "$name.zip does not match LLVM_MINGW_SHA256" }
+          tar -xf $zip -C $env:RUNNER_TEMP
+          Add-Content $env:GITHUB_PATH "$env:RUNNER_TEMP\$name\bin"
+          Add-Content $env:GITHUB_PATH 'C:\Program Files\LLVM\bin'
+
       - name: Get Flutter dependencies
         run: |
           flutter --version
@@ -230,19 +254,15 @@ jobs:
 
       - name: Fetch CA certificates
         shell: bash
-        env:
-          CA_BUNDLE: cacert-2026-09-25.pem
-          CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
         run: |
-          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
+          bundle=concord/assets/ca-certificates.crt
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
       - name: Package
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
-          FLUTTER_MACOS_ARM64_ONLY: ${{ matrix.platform == 'macos' && matrix.arch == 'arm64' }}
-        run: dart tool/package.dart ${{ matrix.platform }} --env stable -v
+        run: dart tool/package.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} --env stable -v
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
