@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -5386,7 +5385,8 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           '$count inbounds of this subscription were ignored. You can trust the subscription in its settings.',
-      one: '1 inbound of this subscription was ignored. You can trust the subscription in its settings.',
+      one:
+          '1 inbound of this subscription was ignored. You can trust the subscription in its settings.',
     );
     return '$_temp0';
   }

@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/core.dart';
+import 'package:fl_clash/custom/proxy_ip_detail_sheet.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/ip_quality/labels.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,8 +20,7 @@ const proxyIpInfoRowGap = 6.0;
 const proxyIpInfoExtraHeight = _proxyIpInfoBlockHeight + proxyIpInfoRowGap;
 
 const ipPureInfoUrl = 'https://my.ippure.com/v1/info';
-const _ipPureSourceLabel = 'IPPure';
-const _ipMask = '*****';
+const proxyIpMask = '*****';
 const _skippedOutbounds = {'REJECT', 'REJECT-DROP', 'PASS'};
 
 enum ProxyIpProbePhase { probing, ready, failed }
@@ -322,7 +322,8 @@ class ProxyIpProbeNotifier extends Notifier<Map<String, ProxyIpProbeEntry>> {
       }
       final result = await ref
           .read(coreHandlerProvider)
-          .outboundIp(
+          .api
+          .probeOutboundIp(
             OutboundIpParams(
               proxyName: proxyName,
               urls: const [ipPureInfoUrl],
@@ -418,59 +419,16 @@ class _ProxyIpQualityContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final info = entry.info;
-    final colorScheme = context.colorScheme;
-    final localizations = context.appLocalizations;
     if (info == null) {
-      if (entry.phase == ProxyIpProbePhase.probing) {
-        return const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: _proxyIpInfoLineGap,
-          children: [
-            SizedBox(
-              height: proxyIpInfoRowHeight,
-              child: _ClippedRow(
-                children: [
-                  SkeletonPill(width: 38, height: 18),
-                  SkeletonPill(width: 54, height: 18),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: proxyIpInfoRowHeight,
-              child: _IpAndQualityRow(
-                leading: SkeletonPill(width: 84, height: 14),
-                trailing: SkeletonPill(width: 58, height: 18),
-              ),
-            ),
-          ],
-        );
-      }
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => ref.read(proxyIpProbeProvider.notifier).enqueue(nodeName),
-        child: Align(
-          alignment: AlignmentDirectional.topStart,
-          child: SizedBox(
-            height: proxyIpInfoRowHeight,
-            child: _ClippedRow(
-              children: [
-                _CompactTag(
-                  label: localizations.serviceFailed,
-                  background: colorScheme.errorContainer,
-                  foreground: colorScheme.onErrorContainer,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      return _buildPlaceholder(context, ref);
     }
 
+    final colorScheme = context.colorScheme;
+    final localizations = context.appLocalizations;
     final hideIp = ref.watch(
       appSettingProvider.select((state) => state.hideIp),
     );
-    final shownIp = hideIp ? _ipMask : info.ip;
+    final shownIp = hideIp ? proxyIpMask : info.ip;
     final baseIpStyle = AppTextStyle.caption2
         .of(context)
         .copyWith(color: colorScheme.onSurfaceVariant);
@@ -490,30 +448,12 @@ class _ProxyIpQualityContent extends ConsumerWidget {
     final level = info.qualityLevel;
     final scoreSuffix = info.fraudScore != null ? ' ${info.fraudScore}' : '';
     final qualityTag =
-        '${localizations.ipQualityShort} ${level.label(context)}$scoreSuffix';
-
-    final (qualityBg, qualityFg) = switch (level) {
-      IpQualityLevel.good => (
-        colorScheme.successContainer,
-        colorScheme.onSuccessContainer,
-      ),
-      IpQualityLevel.normal => (
-        colorScheme.surfaceContainerHighest,
-        colorScheme.onSurfaceVariant,
-      ),
-      IpQualityLevel.risky when info.isExtremeRisk => (
-        colorScheme.errorContainer,
-        colorScheme.onErrorContainer,
-      ),
-      IpQualityLevel.risky => (
-        colorScheme.warningContainer,
-        colorScheme.onWarningContainer,
-      ),
-    };
+        '${localizations.ipQuality} ${level.label(context)}$scoreSuffix';
+    final (qualityBg, qualityFg) = _qualityColors(colorScheme, info, level);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => _showIpPureDetailSheet(context, nodeName: nodeName),
+      onTap: () => showIpPureDetailSheet(context, nodeName: nodeName),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,162 +497,79 @@ class _ProxyIpQualityContent extends ConsumerWidget {
       ),
     );
   }
-}
 
-Future<void> _showIpPureDetailSheet(
-  BuildContext context, {
-  required String nodeName,
-}) {
-  return showNestedSheet<void>(
-    context,
-    builder: (_) => _IpPureDetailSheet(nodeName: nodeName),
-  );
-}
+  Widget _buildPlaceholder(BuildContext context, WidgetRef ref) {
+    if (entry.phase == ProxyIpProbePhase.probing) {
+      return const Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _proxyIpInfoLineGap,
+        children: [
+          SizedBox(
+            height: proxyIpInfoRowHeight,
+            child: _ClippedRow(
+              children: [
+                SkeletonPill(width: 38, height: 18),
+                SkeletonPill(width: 54, height: 18),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: proxyIpInfoRowHeight,
+            child: _IpAndQualityRow(
+              leading: SkeletonPill(width: 84, height: 14),
+              trailing: SkeletonPill(width: 58, height: 18),
+            ),
+          ),
+        ],
+      );
+    }
 
-class _IpPureDetailSheet extends ConsumerWidget {
-  const _IpPureDetailSheet({required this.nodeName});
-
-  final String nodeName;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final localizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
-    final entry = ref.watch(
-      proxyIpProbeProvider.select((state) => state[nodeName]),
-    );
-    final isLoading = entry?.phase == ProxyIpProbePhase.probing;
-    final info = entry?.info;
-    final hideIp = ref.watch(
-      appSettingProvider.select((state) => state.hideIp),
-    );
-
-    final level = info?.qualityLevel;
-    final scoreColor = switch (level) {
-      IpQualityLevel.good => colorScheme.success,
-      IpQualityLevel.normal => null,
-      IpQualityLevel.risky when info?.isExtremeRisk ?? false =>
-        colorScheme.error,
-      IpQualityLevel.risky => colorScheme.warning,
-      null => null,
-    };
-    final scoreText = switch ((info?.fraudScore, level)) {
-      (final int score, final IpQualityLevel level) =>
-        '$score / 100 (${level.label(context)})',
-      (null, final IpQualityLevel level) => level.label(context),
-      _ => '—',
-    };
-    final typeText = info == null
-        ? '—'
-        : (info.ipType?.label(context) ?? localizations.ipTypeUnknown);
-    final originText = switch (info?.isBroadcast) {
-      true => localizations.ipBroadcast,
-      false => localizations.ipNative,
-      null => null,
-    };
-
-    final countryText = info?.countryLabel;
-    final regionText = info?.regionLabel;
-    final cityText = info?.city;
-    final postalCodeText = info?.postalCode;
-    final timezoneText = info?.timezone;
-    final coordinatesText = info?.coordinatesLabel;
-    final locationRows = <Widget>[
-      if (countryText != null)
-        DetailRow(title: localizations.ipCountry, value: Text(countryText)),
-      if (regionText != null)
-        DetailRow(title: localizations.ipRegion, value: Text(regionText)),
-      if (cityText != null)
-        DetailRow(title: localizations.ipCity, value: Text(cityText)),
-      if (postalCodeText != null)
-        DetailRow(
-          title: localizations.ipPostalCode,
-          value: Text(postalCodeText),
-        ),
-      if (timezoneText != null)
-        DetailRow(title: localizations.ipTimezone, value: Text(timezoneText)),
-      if (coordinatesText != null)
-        DetailRow(
-          title: localizations.ipCoordinates,
-          copyText: coordinatesText,
-          value: Text(coordinatesText),
-        ),
-    ];
-
-    final asnText = info?.asn != null ? 'AS${info!.asn}' : null;
-
-    return Scaffold(
-      title: localizations.outboundIp,
-      actions: [
-        AppBarActionButton(
-          data: IconButtonData(
-            glyph: AppGlyphs.refresh,
-            tooltip: localizations.ipQualityRetry,
-            isLoading: isLoading,
-            onPressed: () =>
-                ref.read(proxyIpProbeProvider.notifier).enqueue(nodeName),
-          ),
-        ),
-      ],
-      body: ListTextScope(
-        scale: ListTextScale.compact,
-        child: ListView(
-          shrinkWrap: true,
-          padding: context.listInsets.page().copyWith(
-            bottom: 20 + context.bottomInset,
-            top: context.contentTopPadding,
-          ),
-          children: [
-            generateSection(
-              title: localizations.basicInfo,
-              items: [
-                DetailRow(
-                  title: localizations.ipAddress,
-                  copyText: info?.ip,
-                  value: Text(
-                    info == null ? '—' : (hideIp ? _ipMask : info.ip),
-                  ),
-                ),
-                DetailRow(
-                  title: localizations.ipFraudScore,
-                  value: Text(scoreText, style: TextStyle(color: scoreColor)),
-                ),
-                DetailRow(title: localizations.ipType, value: Text(typeText)),
-                if (originText != null)
-                  DetailRow(
-                    title: localizations.ipOrigin,
-                    value: Text(originText),
-                  ),
-              ],
-            ),
-            if (locationRows.isNotEmpty)
-              generateSection(
-                title: localizations.ipLocation,
-                items: locationRows,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => ref.read(proxyIpProbeProvider.notifier).enqueue(nodeName),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: SizedBox(
+          height: proxyIpInfoRowHeight,
+          child: _ClippedRow(
+            children: [
+              _CompactTag(
+                label: context.appLocalizations.serviceFailed,
+                background: colorScheme.errorContainer,
+                foreground: colorScheme.onErrorContainer,
               ),
-            generateSection(
-              title: localizations.network,
-              items: [
-                DetailRow(
-                  title: localizations.ipOrganization,
-                  copyText: info?.asOrganization,
-                  value: Text(info?.asOrganization ?? '—'),
-                ),
-                DetailRow(
-                  title: localizations.ipAsn,
-                  copyText: asnText,
-                  value: Text(asnText ?? '—'),
-                ),
-                DetailRow(
-                  title: localizations.ipQualitySource,
-                  value: const Text(_ipPureSourceLabel),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  (Color, Color) _qualityColors(
+    ColorScheme colorScheme,
+    IpPureInfo info,
+    IpQualityLevel level,
+  ) {
+    return switch (level) {
+      IpQualityLevel.good => (
+        colorScheme.successContainer,
+        colorScheme.onSuccessContainer,
+      ),
+      IpQualityLevel.normal => (
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurfaceVariant,
+      ),
+      IpQualityLevel.risky when info.isExtremeRisk => (
+        colorScheme.errorContainer,
+        colorScheme.onErrorContainer,
+      ),
+      IpQualityLevel.risky => (
+        colorScheme.warningContainer,
+        colorScheme.onWarningContainer,
+      ),
+    };
   }
 }
 
