@@ -15,7 +15,7 @@ This repository (`SinceJulyzzZ/FlClash`) is a personal fork of `concord-net/FlCl
 ### 1. Proxy Card IP Region, Type, and Quality (IPPure)
 
 - **Purpose**: Automatically probe each proxy node's exit IP after a successful delay test and show its region, IP attributes, and purity score directly on the proxy card, with a tap-to-open detail sheet.
-- **Data source**: Single request per node routed through that node via `core.outboundIp` to IPPure MyIP-Info-API (`https://my.ippure.com/v1/info`).
+- **Data source**: Single request per node routed through that node via `core.api.probeOutboundIp` to IPPure MyIP-Info-API (`https://my.ippure.com/v1/info`).
 - **Card UI**: Renders a 2-line block at the bottom of each proxy card:
   - Line 1: region pill (`countryCode·regionCode`, e.g. `US·CA`, deduplicated to `HK` when empty/identical) + attribute pill (residential/hosting + native/broadcast, e.g. `机房·原生`, `住宅·原生`)
   - Line 2: exit IP address (respects `hideIp`) on the left + purity & score pill (`质量 优 37`, colored `0–39` good/green, `40–69` normal/neutral, `70–79` risky/warning, `80–100` extreme/error) on the right
@@ -23,6 +23,7 @@ This repository (`SinceJulyzzZ/FlClash`) is a personal fork of `concord-net/FlCl
 - **Detail sheet**: Shows IP address (respects `hideIp`, tap to copy), fraud score & level, IP type, origin (native/broadcast), full location (country, region, city, postal code, timezone, coordinates), organization, ASN, source (`IPPure`), and a refresh button.
 - **Standalone files**:
   - `lib/custom/proxy_ip_probe.dart`
+  - `lib/custom/proxy_ip_detail_sheet.dart`
   - `test/custom/proxy_ip_probe_test.dart`
 - **Upstream hook-in points** (minimal):
   - `lib/providers/action.dart` (1 import)
@@ -56,4 +57,4 @@ git rebase main
 git push --force-with-lease origin custom/proxy-ip-quality
 ```
 
-When upstream bumps SDK/toolchain versions, check `.github/workflows/build.yaml` and sync `FLUTTER_VERSION`, `GO_VERSION`, `NDK_VERSION`, and `CA_BUNDLE` in `.github/workflows/custom-build.yaml`.
+When upstream bumps SDK/toolchain versions, check `.github/workflows/build.yaml` and sync `FLUTTER_VERSION`, `GO_VERSION`, `LLVM_MINGW_VERSION`, `NDK_VERSION`, and `CA_BUNDLE` in `.github/workflows/custom-build.yaml`.
