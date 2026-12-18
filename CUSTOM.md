@@ -9,6 +9,7 @@ This repository (`SinceJulyzzZ/FlClash`) is a personal fork of `concord-net/FlCl
    - `main` stays 100% identical to `upstream/main` (`https://github.com/concord-net/FlClash.git`) so it can always fast-forward cleanly.
    - All custom commits live on `custom/proxy-ip-quality` (currently the repository's default branch so GitHub Actions exposes `Custom Build`).
 3. **Keep this document current**: Whenever a custom feature, upstream hook-in point, or build option changes, update the inventory below in the same commit.
+4. **Git author identity**: Before the first `git commit` or `git rebase` in a fresh environment, run `gh auth status` (when `gh` is available) and verify `git config user.email` is not `noreply@github.com` so commits are attributed to the fork owner instead of GitHub's `web-flow` account.
 
 ## Current Customizations
 
