@@ -33,6 +33,7 @@ This repository (`SinceJulyzzZ/FlClash`) is a personal fork of `concord-net/FlCl
   - `lib/views/proxies/common.dart` (add `proxyIpInfoExtraHeight` to `getItemHeight`)
   - `arb/intl_*.arb` (11 IPPure localization keys appended at the end of all 7 locales) + regenerated `lib/l10n/`
   - `test/widgets/proxy_card_focus_test.dart` (adjusted for the updated card height)
+  - `tool/check_coverage.dart` (add `'custom': 75.0` floor in `_groupFloors` for `lib/custom/`)
 
 ### 2. Standalone On-Demand Multi-Platform Packaging Workflow
 
