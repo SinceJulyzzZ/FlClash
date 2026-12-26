@@ -1,25 +1,14 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
-import 'package:fl_clash/views/access.dart';
-import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/general.dart';
-import 'package:fl_clash/views/hotkey.dart';
+import 'package:fl_clash/views/config/network.dart';
+import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'config/dns.dart';
-import 'config/mitm.dart';
-import 'config/network.dart';
-import 'config/tailscale.dart';
-import 'developer.dart';
-import 'disclaimer.dart';
-import 'theme.dart';
 
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
@@ -43,70 +32,22 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     super.dispose();
   }
 
-  Widget _buildNavigationMenuItem(NavigationItem navigationItem) {
-    return ListItem.open(
-      leading: GlyphIcon(navigationItem.glyph),
-      title: Text(navigationItem.label.label),
-      builder: navigationItem.builder,
-      forceFull: navigationItem.modes.contains(NavigationItemMode.moreFull),
-    );
-  }
-
-  Widget _getOtherList(bool enableDeveloperMode) {
-    return generateSection(
-      title: context.appLocalizations.other,
-      items: [
-        const _DisclaimerItem(),
-        if (enableDeveloperMode) const _DeveloperItem(),
-        const _InfoItem(),
-      ],
-    );
-  }
-
-  Widget _getCoreList() {
-    return generateSection(
-      title: context.appLocalizations.coreGroup,
-      items: [
-        const _NetworkItem(),
-        const _DnsItem(),
-        if (system.isAndroid) const _AccessItem(),
-        const TailscaleEntry(),
-      ],
-    );
-  }
-
-  Widget _getSettingList() {
-    return generateSection(
-      title: context.appLocalizations.settings,
-      items: [
-        const _LocaleItem(),
-        const _ThemeItem(),
-        if (system.isDesktop) const _HotkeyItem(),
-        const _BackupItem(),
-        const _GeneralItem(),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final developerMode = ref.watch(
-      appSettingProvider.select((state) => state.developerMode),
-    );
-    final navigation = ref
-        .watch(moreToolsSelectorStateProvider)
-        .navigationItems;
+    final l = context.appLocalizations;
     final items = [
-      if (navigation.isNotEmpty)
-        generateSection(items: navigation.map(_buildNavigationMenuItem)),
-      _getCoreList(),
-      const MitmSection(),
-      _getSettingList(),
-      _getOtherList(developerMode),
+      generateSection(
+        title: l.coreGroup,
+        items: const [_NetworkItem(), _GeneralItem()],
+      ),
+      generateSection(
+        title: l.settings,
+        items: const [_LocaleItem(), _ThemeItem()],
+      ),
+      generateSection(title: l.other, items: const [_InfoItem()]),
     ];
     return Scaffold(
-      title: context.appLocalizations.tools,
-      isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
+      title: l.tools,
       body: Builder(
         builder: (context) => SectionsView.builder(
           key: toolsStoreKey,
@@ -166,45 +107,6 @@ class _ThemeItem extends StatelessWidget {
   }
 }
 
-class _BackupItem extends StatelessWidget {
-  const _BackupItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.backupRestore),
-      title: Text(context.appLocalizations.backupAndRestore),
-      widget: const BackupAndRestore(),
-    );
-  }
-}
-
-class _HotkeyItem extends StatelessWidget {
-  const _HotkeyItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.keyboard),
-      title: Text(context.appLocalizations.hotkeyManagement),
-      widget: const HotKeyView(),
-    );
-  }
-}
-
-class _AccessItem extends StatelessWidget {
-  const _AccessItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.appsList),
-      title: Text(context.appLocalizations.accessControl),
-      widget: const AccessView(),
-    );
-  }
-}
-
 class _GeneralItem extends StatelessWidget {
   const _GeneralItem();
 
@@ -232,32 +134,6 @@ class _NetworkItem extends StatelessWidget {
   }
 }
 
-class _DnsItem extends StatelessWidget {
-  const _DnsItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.dns),
-      title: const Text('DNS'),
-      widget: const DnsView(),
-    );
-  }
-}
-
-class _DisclaimerItem extends StatelessWidget {
-  const _DisclaimerItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.gavel),
-      title: Text(context.appLocalizations.disclaimer),
-      widget: const DisclaimerView(),
-    );
-  }
-}
-
 class _InfoItem extends StatelessWidget {
   const _InfoItem();
 
@@ -267,19 +143,6 @@ class _InfoItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.info),
       title: Text(context.appLocalizations.about),
       widget: const AboutView(),
-    );
-  }
-}
-
-class _DeveloperItem extends StatelessWidget {
-  const _DeveloperItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.cpu),
-      title: Text(context.appLocalizations.developerMode),
-      widget: const DeveloperView(),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/release_asset.dart';
+import '../../../tool/src/package/release_asset.dart' hide coreFileName;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 

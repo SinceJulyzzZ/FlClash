@@ -202,28 +202,6 @@ void main() {
     );
   });
 
-  testWidgets('a custom card counts its groups in place of an update time', (
-    tester,
-  ) async {
-    await pumpProfiles(
-      tester,
-      profiles: [Profile.custom(label: 'mine')],
-      overrides: [
-        profileGroupsCountProvider.overrideWith((_, _) => Stream.value(6)),
-      ],
-    );
-    await tester.pump();
-
-    Finder inCard(Finder matching) =>
-        find.descendant(of: find.byType(ProfileItem), matching: matching);
-    expect(inCard(find.widgetWithText(TonalChip, '6')), findsOneWidget);
-    expect(
-      inCard(find.byTooltip(currentAppLocalizations.proxyGroupsCount(6, '6'))),
-      findsOneWidget,
-    );
-    expect(inCard(find.byType(LastUpdateTimeText)), findsNothing);
-  });
-
   Future<void> openProfileMenu(WidgetTester tester, String label) async {
     await rightClick(tester, find.text(label));
     await tester.pumpAndSettle();

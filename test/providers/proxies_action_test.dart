@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
-import 'package:fl_clash/database/database.dart' as db;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -10,7 +9,6 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
-import 'package:fl_clash/providers/route_state.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +16,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../helpers/core_mocks.dart';
-import '../helpers/database.dart';
 import '../helpers/test_profiles.dart';
 
 const _testUrl = 'http://delay.test';
@@ -448,7 +445,6 @@ void main() {
       expect(container.read(currentProfileProvider)?.selectedMap, {
         'Proxy': 'HK-01',
       });
-      expect(container.read(routeTrackerProvider).picks, 1);
     });
 
     test('skips the connection reset when the switch itself fails', () async {
@@ -479,7 +475,6 @@ void main() {
 
         verifyNever(mocks.api.closeConnections);
         verifyNever(mocks.api.resetNetwork);
-        expect(container.read(routeTrackerProvider).picks, 0);
       },
     );
 
@@ -1183,73 +1178,6 @@ void main() {
         throwsA(isA<CoreMethodException>()),
       );
       verifyNever(() => mocks.api.provider(any()));
-    });
-  });
-
-  group('addToLocalProxies', () {
-    const hongKong = CustomProxy(
-      id: 5,
-      definition: {'name': 'HK', 'type': 'ss', 'server': 'hk.example.com'},
-    );
-
-    late db.Database testDatabase;
-
-    setUp(() async {
-      testDatabase = useTestDatabase();
-      await testDatabase.customProxies.put(hongKong.toCompanion('a0'));
-    });
-
-    test(
-      'adds the running proxy after the app proxies, without its dialer',
-      () async {
-        when(() => mocks.api.proxyDefinition('SG')).thenAnswer(
-          (_) async => {
-            'name': 'SG',
-            'type': 'ss',
-            'server': 'sg.example.com',
-            'dialer-proxy': 'Relay',
-          },
-        );
-
-        await actionOf(buildContainer()).addToLocalProxies('SG');
-
-        final proxies = await testDatabase.customProxiesDao.query().get();
-        expect([for (final proxy in proxies) proxy.name], ['HK', 'SG']);
-        expect(proxies.last.definition, {
-          'name': 'SG',
-          'type': 'ss',
-          'server': 'sg.example.com',
-        });
-      },
-    );
-
-    test('adds nothing for a proxy an app proxy already holds', () async {
-      when(
-        () => mocks.api.proxyDefinition('Hong Kong'),
-      ).thenAnswer((_) async => {...hongKong.definition, 'name': 'Hong Kong'});
-
-      await actionOf(buildContainer()).addToLocalProxies('Hong Kong');
-
-      expect(await testDatabase.customProxiesDao.query().get(), [
-        hongKong.copyWith(order: 'a0'),
-      ]);
-    });
-
-    test('names a proxy the running config does not define', () async {
-      when(
-        () => mocks.api.proxyDefinition('Gone'),
-      ).thenAnswer((_) async => null);
-
-      await expectLater(
-        actionOf(buildContainer()).addToLocalProxies('Gone'),
-        throwsA(
-          isA<MessageException>().having(
-            (error) => error.message,
-            'message',
-            currentAppLocalizations.customIssueMissingProxies('Gone'),
-          ),
-        ),
-      );
     });
   });
 

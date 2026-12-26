@@ -229,19 +229,6 @@ abstract interface class CoreApi {
 
   Stream<EngineStatus> watchEngineStatus();
 
-  /// The tailnet as it stands, with traffic counters, which change without a
-  /// [watchTailnet] event.
-  Future<MeshStatus> tailnetStatus();
-
-  Stream<MeshStatus> watchTailnet();
-
-  Future<void> logoutTailnet();
-
-  /// Asks for a new login link, which arrives through [watchTailnet].
-  Future<void> loginTailnet();
-
-  Future<MeshPingResult> pingPeer(String addr, {required Duration timeout});
-
   Future<void> startEngine();
 
   Future<void> stopEngine();
@@ -388,15 +375,6 @@ abstract interface class CoreApi {
   Future<Object?> runMitmScript(String name, {Duration? guard});
 
   Future<Object?> mitmExchanges(int connectionId);
-
-  Future<MitmQueryAnswer> mitmQuery({
-    MitmFilter filter = const MitmFilter(),
-    int? before,
-    int? limit,
-    int? since,
-    bool facets = false,
-    int? rateFrom,
-  });
 
   Future<Object?> mitmExchange(int id);
 

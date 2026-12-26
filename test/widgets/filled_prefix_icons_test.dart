@@ -1,11 +1,8 @@
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/form/rule_preset.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/profiles/resources.dart';
-import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -15,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/glyph_finders.dart';
 import '../helpers/host_scaffold.dart';
-import '../helpers/mitm_fakes.dart';
 import '../helpers/test_app.dart';
 
 void main() {
@@ -24,9 +20,8 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
-        noMitmCertificate,
         navigationItemsStateProvider.overrideWithValue(
-          NavigationItemsState(value: Navigation().getItems(openLogs: true)),
+          NavigationItemsState(value: Navigation().getItems(openLogs: false)),
         ),
         viewModeProvider.overrideWithValue(ViewMode.mobile),
       ],
@@ -426,15 +421,6 @@ void main() {
     await tester.pumpAndSettle();
     expectVariedGlyphSections([4, 3, 5, 5]);
     expect(glyphToneOf(AppGlyphs.appsList), GlyphTone.connection);
-  });
-
-  testWidgets('long settings sections vary their glyph tones', (tester) async {
-    await show(tester, const ProfileResourcesView());
-    expectVariedGlyphSections([4]);
-    await show(tester, const HotKeyView());
-    expectVariedGlyphSections([3, 4, 3]);
-    await show(tester, RulePresetSheet(onAdd: (_) {}));
-    expectVariedGlyphSections([7]);
   });
 }
 

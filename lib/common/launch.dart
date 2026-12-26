@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fl_clash/plugins/app.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:native/native.dart' as native;
 
 import 'constant.dart';
@@ -33,25 +31,6 @@ class _SystemAutostartEntry implements AutostartEntry {
   );
 }
 
-class AndroidAutostartEntry implements AutostartEntry {
-  const AndroidAutostartEntry();
-
-  @override
-  Future<bool> isEnabled() => _guarded(() => App().isBootRestoreEnabled());
-
-  @override
-  Future<bool> setEnabled(bool enabled) =>
-      _guarded(() => App().setBootRestore(enabled));
-
-  Future<bool> _guarded(Future<bool> Function() call) async {
-    try {
-      return await call();
-    } on PlatformException {
-      return false;
-    }
-  }
-}
-
 class AutoLaunch {
   static AutoLaunch? _instance;
 
@@ -63,9 +42,7 @@ class AutoLaunch {
   }
 
   @visibleForTesting
-  static AutostartEntry entry = system.isAndroid
-      ? const AndroidAutostartEntry()
-      : const _SystemAutostartEntry();
+  static AutostartEntry entry = const _SystemAutostartEntry();
 
   @visibleForTesting
   static Future<bool> Function({required String id, required String executable})
@@ -88,8 +65,6 @@ class AutoLaunch {
 
   Future<void> _update = Future.value();
 
-  /// The bridge runs each call on its own worker, so an update waits for the
-  /// write of the one before it rather than reading the entry around it.
   Future<void> updateStatus(bool isAutoLaunch) {
     if (kDebugMode) {
       return Future.value();
@@ -105,6 +80,4 @@ class AutoLaunch {
   }
 }
 
-final autoLaunch = (system.isDesktop || system.isAndroid) && !developerBuild
-    ? AutoLaunch()
-    : null;
+final autoLaunch = system.isDesktop && !developerBuild ? AutoLaunch() : null;

@@ -11,8 +11,6 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'theme_preview.dart';
-
 final themeFloatingBarProvider = appSettingProvider.select(
   (state) => state.floatingNavigationBar,
 );
@@ -550,37 +548,42 @@ class _CustomColorSheetState extends State<_CustomColorSheet> {
 class _CustomColorPreview extends ConsumerWidget {
   const _CustomColorPreview({required this.color, required this.onChanged});
 
-  static const Size _screenSize = Size(96, 128);
-  static const double _scale = 0.75;
-
   final Color color;
   final ValueChanged<Color> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final floatingBar = ref.watch(themeFloatingBarProvider);
-    final liquidGlass = ref.watch(themeLiquidGlassProvider);
     final level = context.raisedSurfaceLevel;
-    Widget screen(Brightness brightness) => ExcludeSemantics(
-      child: SizedBox.fromSize(
-        size: _screenSize * _scale,
-        child: ClipRSuperellipse(
-          borderRadius: AppRadius.md,
-          child: FittedBox(
-            child: SizedBox.fromSize(
-              size: _screenSize,
-              child: MiniScreen(
-                colorScheme: ref.watch(
-                  genColorSchemeProvider(brightness, color: color),
+    Widget swatch(Brightness brightness) {
+      final scheme = ref.watch(
+        genColorSchemeProvider(brightness, color: color),
+      );
+      return ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: scheme.surface,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.md,
+              side: BorderSide(color: scheme.outlineVariant),
+            ),
+          ),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: scheme.primary,
+                  shape: AppShape.full,
                 ),
-                floatingBar: floatingBar,
-                liquidGlass: liquidGlass,
+                child: const SizedBox.square(dimension: 20),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
     return Container(
       padding: EdgeInsets.all(context.listInsets.leading),
       decoration: ShapeDecoration(
@@ -592,8 +595,8 @@ class _CustomColorPreview extends ConsumerWidget {
         child: Row(
           spacing: 12,
           children: [
-            screen(Brightness.light),
-            screen(Brightness.dark),
+            swatch(Brightness.light),
+            swatch(Brightness.dark),
             Expanded(
               child: HexColorField(color: color, onChanged: onChanged),
             ),

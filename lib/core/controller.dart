@@ -5,21 +5,15 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/plugins/app.dart';
-import 'package:fl_clash/plugins/service.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
-/// The lifecycle of the Core and its [api], with the few operations that
-/// compose several calls or turn app models into API arguments.
 extension type CoreController._(CoreBackend _backend) implements CoreBackend {
   static CoreController? _instance;
 
   factory CoreController() {
-    return _instance ??= CoreController._(
-      system.isAndroid ? coreLib! : coreService!,
-    );
+    return _instance ??= CoreController._(coreService!);
   }
 
   @visibleForTesting
@@ -46,12 +40,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
           continue;
         }
         final asset = 'assets/data/$geoFileName';
-        // rootBundle inflates the asset on the platform thread, which Android
-        // shares with the UI: the files stall frames for over 100 ms.
-        if (app case final app?) {
-          await app.extractAsset(asset, geoFile.path);
-          continue;
-        }
         final data = await rootBundle.load(asset);
         final List<int> bytes = data.buffer.asUint8List();
         await geoFile.writeAsBytes(bytes, flush: true);
@@ -64,11 +52,6 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
       rethrow;
     }
   }
-
-  Service? get androidService => switch (_backend) {
-    final CoreLib lib => lib.androidService,
-    _ => null,
-  };
 
   Future<void> init(int version) async {
     await ensureHomeDir();

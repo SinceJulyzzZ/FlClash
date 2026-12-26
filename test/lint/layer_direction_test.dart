@@ -11,13 +11,7 @@ const _barrel = 'lib/common/common.dart';
 
 /// Imports that still point up. An entry leaves this list with its import;
 /// nothing joins it.
-const _remaining = {
-  'lib/common/app_update.dart -> lib/plugins/app.dart',
-  'lib/common/launch.dart -> lib/plugins/app.dart',
-  'lib/common/mitm_trust.dart -> lib/plugins/app.dart',
-  'lib/common/request.dart -> lib/plugins/app.dart',
-  'lib/common/tray.dart -> lib/providers/providers.dart',
-};
+const _remaining = {'lib/common/tray.dart -> lib/providers/providers.dart'};
 
 final _directive = RegExp(
   r'^\s*(?:import|export|part(?!\s+of\b))\s[^;]*;',

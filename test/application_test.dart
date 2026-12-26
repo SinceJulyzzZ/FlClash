@@ -1,5 +1,4 @@
 import 'package:fl_clash/application.dart';
-import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/manager/manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,14 +12,11 @@ Widget? _childOf(Widget widget) {
     ThemeManager(:final child) => child,
     WindowManager(:final child) => child,
     TrayManager(:final child) => child,
-    HotKeyManager(:final child) => child,
     ProxyManager(:final child) => child,
-    AndroidManager(:final child) => child,
     AppStateManager(:final child) => child,
     CoreManager(:final child) => child,
     ConnectivityManager(:final child) => child,
     WindowHeaderContainer(:final child) => child,
-    VpnManager(:final child) => child,
     _ => null,
   };
 }
@@ -61,52 +57,12 @@ void main() {
       ThemeManager,
       WindowManager,
       TrayManager,
-      HotKeyManager,
       ProxyManager,
       AppStateManager,
       CoreManager,
       ConnectivityManager,
       WindowHeaderContainer,
     ]);
-  });
-
-  test('the mobile manager stack nests in ownership order', () {
-    expect(_chainFrom(_stack(isDesktop: false)), [
-      AppEnvManager,
-      LocaleManager,
-      ThemeManager,
-      AndroidManager,
-      AppStateManager,
-      CoreManager,
-      ConnectivityManager,
-      VpnManager,
-    ]);
-  });
-
-  test('desktop-only managers never appear on mobile', () {
-    final mobile = _chainFrom(_stack(isDesktop: false));
-
-    expect(
-      mobile,
-      isNot(
-        anyOf(
-          contains(WindowManager),
-          contains(TrayManager),
-          contains(HotKeyManager),
-          contains(ProxyManager),
-          contains(WindowHeaderContainer),
-        ),
-      ),
-    );
-  });
-
-  test('mobile-only managers never appear on desktop', () {
-    final desktop = _chainFrom(_stack(isDesktop: true));
-
-    expect(
-      desktop,
-      isNot(anyOf(contains(AndroidManager), contains(VpnManager))),
-    );
   });
 
   test('Core is mounted before the connectivity callback can fire', () {

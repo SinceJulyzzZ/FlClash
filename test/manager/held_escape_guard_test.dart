@@ -6,7 +6,25 @@ import 'package:prism_ui/prism_ui.dart' show TextField;
 
 import '../helpers/host_scaffold.dart';
 import '../helpers/test_app.dart';
-import '../plugins/code_forge/support.dart' show sendToInputClient;
+
+Future<void> _sendToInputClient(
+  WidgetTester tester,
+  String method, [
+  Object? argument,
+]) async {
+  final setClient = tester.testTextInput.log.lastWhere(
+    (call) => call.method == 'TextInput.setClient',
+    orElse: () => throw StateError('No input connection opened'),
+  );
+  final client = (setClient.arguments as List)[0] as int;
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    SystemChannels.textInput.name,
+    SystemChannels.textInput.codec.encodeMethodCall(
+      MethodCall(method, [client, ?argument]),
+    ),
+    (_) {},
+  );
+}
 
 const _escape = LogicalKeyboardKey.escape;
 
@@ -15,7 +33,7 @@ const _escape = LogicalKeyboardKey.escape;
 Future<void> _repeatEscape(WidgetTester tester) async {
   final handled = await tester.sendKeyRepeatEvent(_escape);
   if (!handled) {
-    await sendToInputClient(tester, 'TextInputClient.performSelectors', [
+    await _sendToInputClient(tester, 'TextInputClient.performSelectors', [
       'cancelOperation:',
     ]);
   }

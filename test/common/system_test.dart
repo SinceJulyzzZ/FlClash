@@ -80,7 +80,6 @@ void main() {
 
   late Directory root;
   late _FakeProcesses processes;
-  String? password;
 
   setUpAll(() async {
     root = Directory.systemTemp.createTempSync('system_test');
@@ -98,15 +97,10 @@ void main() {
   setUp(() {
     processes = _FakeProcesses();
     runProcess = processes.run;
-    linuxElevation.run = processes.run;
-    linuxElevation.runWithInput = processes.runWithInput;
-    linuxElevation.askPassword = () async => password;
-    password = null;
   });
 
   tearDown(() {
     runProcess = Process.run;
-    linuxElevation.run = Process.run;
   });
 
   group('statArguments', () {
@@ -460,75 +454,6 @@ void main() {
       expect(Windows.helperInstallResultOf(0), HelperInstallResult.launched);
       expect(Windows.helperInstallResultOf(259), HelperInstallResult.launched);
       expect(Windows.helperInstallResultOf(1), HelperInstallResult.failed);
-    });
-  });
-
-  group('Linux installService', () {
-    test('asks pkexec to install the bundled Helper', () async {
-      expect(await Linux().installService(), isTrue);
-      expect(processes.argumentsFor('pkexec'), [appPath.helperPath, 'install']);
-    });
-
-    test('reports an installation the user dismissed', () async {
-      processes.stub('pkexec', '', exitCode: 126);
-
-      expect(await Linux().installService(), isFalse);
-    });
-
-    test('installs through cached sudo credentials without pkexec', () async {
-      processes.stubThrow('pkexec');
-
-      expect(await Linux().installService(), isTrue);
-      expect(processes.argumentsFor('sudo'), [
-        '-n',
-        '--',
-        appPath.helperPath,
-        'install',
-      ]);
-      expect(processes.inputs, isEmpty);
-    });
-
-    test('asks for the sudo password when no polkit agent answers', () async {
-      processes.stub('pkexec', '', exitCode: 127);
-      processes.stub('sudo -n', '', exitCode: 1);
-      password = 'secret';
-
-      expect(await Linux().installService(), isTrue);
-      expect(processes.runs.last.arguments, [
-        '-S',
-        '-p',
-        '',
-        '--',
-        appPath.helperPath,
-        'install',
-      ]);
-      expect(processes.inputs, ['secret\n']);
-    });
-
-    test('reports a command that failed under cached sudo', () async {
-      processes.stubThrow('pkexec');
-      processes.stub('sudo -n', '', exitCode: 1);
-      processes.stub('sudo -n true', '');
-      password = 'secret';
-
-      expect(await Linux().installService(), isFalse);
-      expect(processes.ran('sudo -S'), isFalse);
-      expect(processes.inputs, isEmpty);
-    });
-
-    test('gives up when the sudo prompt is cancelled', () async {
-      processes.stubThrow('pkexec');
-      processes.stub('sudo -n', '', exitCode: 1);
-
-      expect(await Linux().installService(), isFalse);
-      expect(processes.ran('sudo -S'), isFalse);
-    });
-
-    test('does not ask sudo after the polkit dialog is dismissed', () async {
-      processes.stub('pkexec', '', exitCode: 126);
-
-      expect(await Linux().installService(), isFalse);
-      expect(processes.ran('sudo'), isFalse);
     });
   });
 

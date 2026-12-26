@@ -1,8 +1,6 @@
 import 'dart:io';
 
 import 'package:collection/collection.dart';
-import 'package:fl_clash/common/mitm_module_file.dart';
-import 'package:fl_clash/common/mitm_network.dart';
 import 'package:fl_clash/common/path.dart';
 import 'package:fl_clash/common/string.dart';
 import 'package:fl_clash/common/task.dart';
@@ -351,75 +349,7 @@ Iterable<PatchEntry> _snifferEntries(ProfileOverrides overrides) =>
       nested: SnifferOverrideKey.sniffSection,
     );
 
-Iterable<PatchEntry> _mitmEntries(PatchInputs data) {
-  final mitm = data.patchConfig.mitm;
-  final modules = data.mitmModules;
-  final policies = <String>{for (final module in modules) ...module.policies};
-  final network = MitmNetwork.merge(
-    modules
-        .where((module) => module.text != null)
-        .map((module) => MitmNetwork.fromCoreJson(module.network)),
-  );
-  return [
-    PatchEntry.replace(
-      ['mitm'],
-      {
-        ...mitm.coreJson(MitmRules(hostname: mitm.hostname)),
-        if (mitm.enable) ...{
-          'modules': [
-            for (final module in modules)
-              {
-                'name': module.name,
-                if (module.text case final text?)
-                  'text': text
-                else ...{
-                  'path': module.path,
-                  'enabled': false,
-                },
-                if (module.arguments.isNotEmpty) 'arguments': module.arguments,
-                if (module.attachments.isNotEmpty)
-                  'attachments': module.attachments,
-              },
-          ],
-          'module-language': mitmModuleLanguage,
-        },
-        if (policies.isNotEmpty)
-          'module-policy': {
-            for (final policy in policies)
-              policy: data.exitTargets[policy] ?? _defaultExit(policy),
-          },
-      },
-    ),
-    ..._mitmTunEntries(network),
-  ];
-}
-
-/// Added to an empty route list, a module's routes would route nothing else, so
-/// they join only a list the TUN already routes.
-Iterable<PatchEntry> _mitmTunEntries(MitmNetwork network) {
-  const routes = ['tun', 'route-address'];
-  const excluded = ['tun', 'route-exclude-address'];
-  final edit = network.routeExcludeAddress;
-  return [
-    if (network.routeAddress.isNotEmpty) ...[
-      const PatchEntry.delete(
-        routes,
-        condition: PatchCondition.equals(routes, <Object?>[]),
-      ),
-      PatchEntry.append(
-        routes,
-        network.routeAddress,
-        condition: const PatchCondition.isNot(routes, null),
-      ),
-    ],
-    if (edit?.replacement case final replacement?)
-      PatchEntry.replace(excluded, replacement)
-    else if (edit != null) ...[
-      if (edit.before.isNotEmpty) PatchEntry.prepend(excluded, edit.before),
-      if (edit.after.isNotEmpty) PatchEntry.append(excluded, edit.after),
-    ],
-  ];
-}
+Iterable<PatchEntry> _mitmEntries(PatchInputs data) => const [];
 
 /// The Core refuses DNS that is on with no nameserver, so an emptied list
 /// counts as not picked.

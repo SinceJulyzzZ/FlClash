@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/future.dart';
 import 'package:fl_clash/common/print.dart';
@@ -163,28 +162,6 @@ class Preferences {
   Future<void> clearSystemDnsRecord() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.remove(systemDnsRecordKey);
-  }
-
-  Future<BootRecord?> getBootRecord() async {
-    try {
-      final sharedPreferencesIns = await _store.value;
-      final raw = sharedPreferencesIns?.getString(bootRecordKey);
-      if (raw == null) {
-        return null;
-      }
-      return BootRecord.fromJson(json.decode(raw));
-    } catch (e) {
-      commonPrint.log(
-        'getBootRecord error ${e.toString()}',
-        logLevel: LogLevel.warning,
-      );
-      return null;
-    }
-  }
-
-  Future<void> saveBootRecord(BootRecord record) async {
-    final sharedPreferencesIns = await _store.value;
-    await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
   Future<void> clearPreferences() async {

@@ -7,7 +7,6 @@ import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/path.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/core/core.dart';
-import 'package:fl_clash/database/database.dart' as db;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -173,199 +172,12 @@ void main() {
         final action = container.read(profilesActionProvider.notifier);
         useTestDatabase();
 
-        await container.read(resourcesActionProvider.notifier).autoUpdate();
+        await action.autoUpdateProfiles();
         await action.updateProfiles();
 
         expect(container.read(profilesProvider), profiles);
       },
     );
-  });
-
-  group('ScriptsAction', () {
-    setUp(() async {
-      final root = await Directory.systemTemp.createTemp('scripts_action');
-      addTearDown(() => root.delete(recursive: true));
-      await useAppPaths(root);
-      useTestDatabase();
-    });
-
-    ProviderContainer scriptsContainer(
-      Profile profile,
-      _ApplyRecordingSetupAction setupAction,
-    ) {
-      final container = ProviderContainer(
-        overrides: [
-          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-          profilesProvider.overrideWith(() => TestProfiles([profile])),
-          setupActionProvider.overrideWith(() => setupAction),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.listen(scriptsProvider, (_, _) {});
-      return container;
-    }
-
-    Script script(int id, {String? url}) => Script(
-      id: id,
-      label: 'Script $id',
-      lastUpdateTime: DateTime(2026),
-      url: url,
-    );
-
-    test(
-      'saving re-applies only a current profile running that script',
-      () async {
-        final profile = Profile.normal().copyWith(scriptId: 1);
-        final setupAction = _ApplyRecordingSetupAction();
-        final container = scriptsContainer(profile, setupAction);
-        final action = container.read(scriptsActionProvider.notifier);
-
-        await db.database.scriptsDao.setAll([script(2), script(1)]);
-        await action.save('Second', 'two', id: 2);
-        expect(setupAction.applyCount, 0);
-
-        await action.save('First', 'one', id: 1);
-        expect(setupAction.applyCount, 1);
-        expect(
-          (await db.database.scriptsDao.query().get()).map(
-            (item) => item.label,
-          ),
-          ['First', 'Second'],
-        );
-
-        container
-            .read(profilesProvider.notifier)
-            .put(profile.copyWith(scriptId: null));
-        await action.save('First', 'one', id: 1);
-        expect(setupAction.applyCount, 1);
-      },
-    );
-
-    test(
-      'deleteScript takes the script off every profile running it',
-      () async {
-        final current = Profile.normal(label: 'current').copyWith(scriptId: 1);
-        final other = Profile.normal(label: 'other').copyWith(scriptId: 1);
-        final unrelated = Profile.normal(
-          label: 'unrelated',
-        ).copyWith(scriptId: 2);
-        final setupAction = _ApplyRecordingSetupAction();
-        final container = scriptsContainer(current, setupAction);
-        container.read(profilesProvider.notifier).put(other);
-        container.read(profilesProvider.notifier).put(unrelated);
-        final action = container.read(scriptsActionProvider.notifier);
-        await db.database.scriptsDao.setAll([script(1), script(2)]);
-        final appliesBefore = setupAction.applyCount;
-
-        await action.deleteScript(1);
-
-        expect(await db.database.scriptsDao.ids().get(), [2]);
-        expect(
-          {
-            for (final profile in container.read(profilesProvider))
-              profile.label: profile.scriptId,
-          },
-          {'current': null, 'other': null, 'unrelated': 2},
-        );
-        expect(setupAction.applyCount, appliesBefore + 1);
-
-        await action.deleteScript(2);
-        expect(setupAction.applyCount, appliesBefore + 1);
-      },
-    );
-
-    test(
-      'updateScript releases the updating key when the download fails',
-      () async {
-        final profile = Profile.normal().copyWith(scriptId: 1);
-        final setupAction = _ApplyRecordingSetupAction();
-        final container = scriptsContainer(profile, setupAction);
-        final remote = script(1, url: 'bad-url');
-
-        await expectLater(
-          container.read(scriptsActionProvider.notifier).updateScript(remote),
-          throwsA(anything),
-        );
-
-        expect(container.read(isUpdatingProvider(remote.updatingKey)), isFalse);
-        expect(await db.database.scriptsDao.ids().get(), isEmpty);
-        expect(setupAction.applyCount, 0);
-      },
-    );
-  });
-
-  group('GeoResourceAction', () {
-    test('GeoResource has correct updatingKey', () {
-      expect(GeoResource.MMDB.updatingKey, 'geo_resource_MMDB');
-      expect(GeoResource.ASN.updatingKey, 'geo_resource_ASN');
-      expect(GeoResource.GEOSITE.updatingKey, 'geo_resource_GEOSITE');
-    });
-
-    test('IsUpdating provider works with geo resource key', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      final key = GeoResource.MMDB.updatingKey;
-      expect(container.read(isUpdatingProvider(key)), false);
-
-      final operation = container
-          .read(updatingKeysProvider.notifier)
-          .start(key);
-      expect(container.read(isUpdatingProvider(key)), true);
-
-      container.read(updatingKeysProvider.notifier).stop(key, operation);
-      expect(container.read(isUpdatingProvider(key)), false);
-    });
-
-    test('forwards a manual resource update to Core', () async {
-      final mocks = coreMocks();
-      when(() => mocks.api.updateGeo('MMDB')).thenAnswer((_) async {});
-      final container = ProviderContainer(
-        overrides: [coreHandlerProvider.overrideWithValue(mocks.controller)],
-      );
-      addTearDown(container.dispose);
-      final action = container.read(geoResourceActionProvider.notifier);
-
-      await action.updateGeoResource(GeoResource.MMDB);
-
-      verify(() => mocks.api.updateGeo('MMDB')).called(1);
-    });
-
-    test('propagates a failed manual Core request', () async {
-      final mocks = coreMocks();
-      when(
-        () => mocks.api.updateGeo('MMDB'),
-      ).thenThrow(StateError('disconnected'));
-      final container = ProviderContainer(
-        overrides: [coreHandlerProvider.overrideWithValue(mocks.controller)],
-      );
-      addTearDown(container.dispose);
-      final action = container.read(geoResourceActionProvider.notifier);
-
-      await expectLater(
-        action.updateGeoResource(GeoResource.MMDB),
-        throwsStateError,
-      );
-      verify(() => mocks.api.updateGeo('MMDB')).called(1);
-    });
-
-    test('updates valid resource URLs and rejects malformed URLs', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final action = container.read(geoResourceActionProvider.notifier);
-
-      expect(
-        () => action.updateGeoResourceUrl(GeoResource.MMDB, 'not-a-url'),
-        throwsA(isA<ArgumentError>()),
-      );
-
-      const url = 'https://example.com/Country.mmdb';
-      action.updateGeoResourceUrl(GeoResource.MMDB, url);
-      expect(
-        container.read(patchClashConfigProvider).geoXUrl[GeoResource.MMDB],
-        url,
-      );
-    });
   });
 
   group('CoreAction', () {
@@ -477,8 +289,6 @@ void main() {
           overrides: [
             coreHandlerProvider.overrideWithValue(mocks.controller),
             setupActionProvider.overrideWith(_BootSetup.new),
-            updateActionProvider.overrideWith(_BootUpdate.new),
-            resourcesActionProvider.overrideWith(_BootResources.new),
             isDeveloperBuildProvider.overrideWithValue(true),
           ],
         );
@@ -1218,16 +1028,6 @@ class _BootSetup extends SetupAction {
   Future<void> initStatus() async {}
 }
 
-class _BootUpdate extends UpdateAction {
-  @override
-  Future<void> settle() async {}
-}
-
-class _BootResources extends ResourcesAction {
-  @override
-  Future<void> autoUpdate() async {}
-}
-
 class _TestCoreAction extends CoreAction {
   int lifecycleRestartCount = 0;
   int initCoreCount = 0;
@@ -1250,15 +1050,6 @@ class _TestCoreAction extends CoreAction {
   Future<CoreLifecycleResult> restartLifecycle() {
     lifecycleRestartCount++;
     return restartCompleter?.future ?? Future.value(restartResult);
-  }
-}
-
-class _ApplyRecordingSetupAction extends SetupAction {
-  int applyCount = 0;
-
-  @override
-  void applyProfileDebounce({bool silence = false, bool force = false}) {
-    applyCount++;
   }
 }
 

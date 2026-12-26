@@ -261,7 +261,6 @@ class SetupConfigApplier {
       }
       _reportIgnoredInbounds(profileId, null);
       await loadConfigWarnings();
-      _ref.invalidate(activeRulesProvider);
       recordConfig(const AppliedFallback());
       await globalState.safeRun(onUpdated);
       throw MessageException(error.rejection);
@@ -285,11 +284,8 @@ class SetupConfigApplier {
 
   void recordConfig(AppliedConfig value) {
     globalState.appliedConfig = value;
-    _ref.invalidate(tailnetAppliedProvider);
   }
 
-  /// Nothing is known until the push ends. The returned callback puts the record
-  /// back for a Core that refused the config and kept running its own.
   void Function() _markUnknown(DesktopCoreSession? session) {
     final config = globalState.appliedConfig;
     final sameCore = session == _pushedTo;
@@ -306,7 +302,6 @@ class SetupConfigApplier {
   }) async {
     await loadConfigWarnings();
     recordConfig(applied);
-    _ref.invalidate(activeRulesProvider);
     await onUpdated();
   }
 

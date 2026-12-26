@@ -6,15 +6,13 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/manager/manager.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:native/native.dart' show NetworkState;
 
@@ -26,25 +24,18 @@ Widget buildManagerStack({
   Stream<ProcessSignal>? terminateSignals,
   required Widget child,
 }) {
-  final platformApp = isDesktop
-      ? WindowHeaderContainer(child: child)
-      : VpnManager(child: child);
   final state = AppStateManager(
     child: CoreManager(
       child: ConnectivityManager(
         onConnectivityChanged: onConnectivityChanged,
-        child: platformApp,
+        child: WindowHeaderContainer(child: child),
       ),
     ),
   );
-  final platformState = isDesktop
-      ? WindowManager(
-          terminateSignals: terminateSignals,
-          child: TrayManager(
-            child: HotKeyManager(child: ProxyManager(child: state)),
-          ),
-        )
-      : AndroidManager(child: state);
+  final platformState = WindowManager(
+    terminateSignals: terminateSignals,
+    child: TrayManager(child: ProxyManager(child: state)),
+  );
   return AppEnvManager(
     child: LocaleManager(child: ThemeManager(child: platformState)),
   );
@@ -59,8 +50,6 @@ class Application extends ConsumerStatefulWidget {
 
 class ApplicationState extends ConsumerState<Application> {
   Timer? _autoUpdateProfilesTaskTimer;
-  bool _preHasVpn = false;
-  // Windows can only watch SIGINT and SIGHUP.
   final _terminateSignals = system.isDesktop && !system.isWindows
       ? ProcessSignal.sigterm.watch()
       : null;
@@ -77,9 +66,6 @@ class ApplicationState extends ConsumerState<Application> {
       }
       _autoUpdateProfilesTask();
       _initLink();
-      if (!developerBuild) {
-        unawaited(app?.initShortcuts());
-      }
     });
   }
 
@@ -114,7 +100,7 @@ class ApplicationState extends ConsumerState<Application> {
 
   void _autoUpdateProfilesTask() {
     _autoUpdateProfilesTaskTimer = Timer(const Duration(minutes: 20), () async {
-      await ref.read(resourcesActionProvider.notifier).autoUpdate();
+      await ref.read(profilesActionProvider.notifier).autoUpdateProfiles();
       if (!mounted) {
         return;
       }
@@ -127,11 +113,6 @@ class ApplicationState extends ConsumerState<Application> {
       'connectivityChanged wifi: ${state.wifi} vpn: ${state.vpn}',
     );
     unawaited(ref.read(systemActionProvider.notifier).updateLocalIp());
-    if (_preHasVpn == state.vpn) {
-      ref.read(routeTrackerProvider.notifier).bumpHostEpoch();
-    }
-    _preHasVpn = state.vpn;
-    // Android's NetworkObserver tells the Core about a new network itself.
     if (system.isDesktop) {
       debouncer.call(
         FunctionTag.networkChange,
@@ -150,7 +131,6 @@ class ApplicationState extends ConsumerState<Application> {
           appSettingProvider.select((state) => state.locale),
         );
         final themeProps = ref.watch(themeSettingProvider);
-        final textScale = themeProps.textScale;
         final prismApp = PrismApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: globalState.navigatorKey,
@@ -174,19 +154,11 @@ class ApplicationState extends ConsumerState<Application> {
           themeMode: themeProps.themeMode,
           theme: watchAppTheme(ref, Brightness.light),
           darkTheme: watchAppTheme(ref, Brightness.dark),
-          textScale: textScale.enable ? textScale.scale : null,
           minTextScale: minTextScale,
           maxTextScale: maxTextScale,
-          liquidGlass: switch (themeProps.liquidGlass) {
-            LiquidGlassMode.none => null,
-            LiquidGlassMode.ultra => LiquidGlassQuality.ultra,
-            LiquidGlassMode.standard => LiquidGlassQuality.standard,
-          },
           emojiFont: (family: FontFamily.twEmoji.value, pattern: emojiPattern),
           stackedBanners: !ref.watch(isMobileViewProvider),
           bannerTopInset: ref.watch(overlayTopOffsetProvider),
-          remoteFocus: system.isTV,
-          floatingKeyboard: app?.floatingKeyboard,
           onGenerateRoute: (settings) => HomeRoute(
             settings: settings,
             builder: (_) => KeyboardInsetHold(child: child!),

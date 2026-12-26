@@ -9,7 +9,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'list_editor_page.dart';
-import 'quick_edit.dart';
 
 /// Public for `MapEditView`, whose entries are entered in a form.
 abstract class EditViewState<W extends ConsumerStatefulWidget, T>
@@ -416,16 +415,7 @@ class _ListEditViewState extends EditViewState<ListEditView, String> {
   Future<void> showQuickEdit(
     List<String> entries,
     ValueChanged<List<String>> onChanged,
-  ) {
-    return showListQuickEdit(
-      context,
-      title: widget.title,
-      items: entries,
-      itemMaxLength: widget.itemMaxLength,
-      itemValidator: widget.itemValidator,
-      onChanged: onChanged,
-    );
-  }
+  ) async {}
 }
 
 Future<String?> showListEntryDialog(

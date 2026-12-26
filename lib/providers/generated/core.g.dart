@@ -50,16 +50,11 @@ final class CoreHandlerProvider
 
 String _$coreHandlerHash() => r'c26c73c4332f83048a4a57b8c2e98da27edce88f';
 
-/// Whether the Core runs in its own process rather than inside the app.
-
 @ProviderFor(separateCore)
 final separateCoreProvider = SeparateCoreProvider._();
 
-/// Whether the Core runs in its own process rather than inside the app.
-
 final class SeparateCoreProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the Core runs in its own process rather than inside the app.
   SeparateCoreProvider._()
     : super(
         from: null,
@@ -93,56 +88,7 @@ final class SeparateCoreProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$separateCoreHash() => r'7565115dec1ccdb657fe2dc7e25bb28b9ff9631f';
-
-/// Kept apart from the state it feeds: the Core's stream moves it, and the
-/// pages that show connections read it on their own cadence.
-
-@ProviderFor(connectionBook)
-final connectionBookProvider = ConnectionBookProvider._();
-
-/// Kept apart from the state it feeds: the Core's stream moves it, and the
-/// pages that show connections read it on their own cadence.
-
-final class ConnectionBookProvider
-    extends $FunctionalProvider<ConnectionBook, ConnectionBook, ConnectionBook>
-    with $Provider<ConnectionBook> {
-  /// Kept apart from the state it feeds: the Core's stream moves it, and the
-  /// pages that show connections read it on their own cadence.
-  ConnectionBookProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'connectionBookProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$connectionBookHash();
-
-  @$internal
-  @override
-  $ProviderElement<ConnectionBook> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  ConnectionBook create(Ref ref) {
-    return connectionBook(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ConnectionBook value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<ConnectionBook>(value),
-    );
-  }
-}
-
-String _$connectionBookHash() => r'c084bac9d322cdd66b3e543b5a1766025705398c';
+String _$separateCoreHash() => r'811704daad374a3cecc34560cddbe9aaee80501b';
 
 @ProviderFor(coreStateSync)
 final coreStateSyncProvider = CoreStateSyncProvider._();

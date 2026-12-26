@@ -6,7 +6,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/custom/proxy_ip_detail_sheet.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/ip_quality/labels.dart';
+import 'package:fl_clash/custom/ip_quality_labels.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';

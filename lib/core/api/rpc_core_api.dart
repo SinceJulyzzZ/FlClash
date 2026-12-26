@@ -19,9 +19,6 @@ JsonMap _output(String? file) => file == null
 
 JsonMap _object(Object? value) => value as JsonMap;
 
-const _tailnet = {'network': 'tailscale'};
-
-/// [CoreApi] over a JSON-RPC session.
 final class RpcCoreApi implements CoreApi {
   final CoreClient client;
 
@@ -105,43 +102,6 @@ final class RpcCoreApi implements CoreApi {
         )
         .expand((frame) => [?frame.snapshot, ...frame.events]);
   }
-
-  @override
-  Future<MeshStatus> tailnetStatus() => _call(
-    'mesh.status',
-    (r) => MeshStatus.fromJson(_object(r)),
-    params: _tailnet,
-  );
-
-  @override
-  Stream<MeshStatus> watchTailnet() {
-    return client
-        .watch<MeshStatus, MeshStatus>(
-          'mesh.watch',
-          params: _tailnet,
-          decodeSnapshot: (r) => MeshStatus.fromJson(_object(r)),
-          decodeEvent: MeshStatus.fromJson,
-        )
-        .expand((frame) => [?frame.snapshot, ...frame.events]);
-  }
-
-  @override
-  Future<void> logoutTailnet() => _command('mesh.logout', params: _tailnet);
-
-  @override
-  Future<void> loginTailnet() => _command('mesh.login', params: _tailnet);
-
-  @override
-  Future<MeshPingResult> pingPeer(String addr, {required Duration timeout}) =>
-      _call(
-        'mesh.ping',
-        (r) => MeshPingResult.fromJson(_object(r)),
-        params: {
-          ..._tailnet,
-          'addr': addr,
-          'timeoutMs': timeout.inMilliseconds,
-        },
-      );
 
   @override
   Future<void> startEngine() => _command('engine.start');
@@ -549,27 +509,6 @@ final class RpcCoreApi implements CoreApi {
     'mitm.exchanges',
     _resultOrNull,
     params: {'connection': connectionId},
-  );
-
-  @override
-  Future<MitmQueryAnswer> mitmQuery({
-    MitmFilter filter = const MitmFilter(),
-    int? before,
-    int? limit,
-    int? since,
-    bool facets = false,
-    int? rateFrom,
-  }) => _call(
-    'mitm.query',
-    (r) => MitmQueryAnswer.fromJson(_object(r)),
-    params: {
-      'filter': filter.toJson(),
-      'before': ?before,
-      'limit': ?limit,
-      'since': ?since,
-      if (facets) 'facets': true,
-      'rateFrom': ?rateFrom,
-    },
   );
 
   @override

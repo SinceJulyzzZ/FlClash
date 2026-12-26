@@ -390,11 +390,10 @@ abstract class RecordFilterProps with _$RecordFilterProps {
 @freezed
 abstract class ConditionProps with _$ConditionProps {
   const factory ConditionProps({
-    /// The name in the list's own field enum.
     required String field,
     required String value,
     @Default(false) bool excludes,
-    @Default(ConditionMatch.contains) ConditionMatch match,
+    @Default('contains') String match,
   }) = _ConditionProps;
 
   factory ConditionProps.fromJson(Map<String, Object?> json) =>

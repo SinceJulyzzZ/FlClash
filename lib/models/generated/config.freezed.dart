@@ -1302,8 +1302,7 @@ as List<FacetProps>,
 /// @nodoc
 mixin _$ConditionProps {
 
-/// The name in the list's own field enum.
- String get field; String get value; bool get excludes; ConditionMatch get match;
+ String get field; String get value; bool get excludes; String get match;
 /// Create a copy of ConditionProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1341,7 +1340,7 @@ abstract mixin class $ConditionPropsCopyWith<$Res>  {
   factory $ConditionPropsCopyWith(ConditionProps value, $Res Function(ConditionProps) _then) = _$ConditionPropsCopyWithImpl;
 @useResult
 $Res call({
- String field, String value, bool excludes, ConditionMatch match
+ String field, String value, bool excludes, String match
 });
 
 
@@ -1364,7 +1363,7 @@ field: null == field ? _self.field : field // ignore: cast_nullable_to_non_nulla
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String,excludes: null == excludes ? _self.excludes : excludes // ignore: cast_nullable_to_non_nullable
 as bool,match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
-as ConditionMatch,
+as String,
   ));
 }
 
@@ -1449,7 +1448,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String field,  String value,  bool excludes,  ConditionMatch match)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String field,  String value,  bool excludes,  String match)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConditionProps() when $default != null:
 return $default(_that.field,_that.value,_that.excludes,_that.match);case _:
@@ -1470,7 +1469,7 @@ return $default(_that.field,_that.value,_that.excludes,_that.match);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String field,  String value,  bool excludes,  ConditionMatch match)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String field,  String value,  bool excludes,  String match)  $default,) {final _that = this;
 switch (_that) {
 case _ConditionProps():
 return $default(_that.field,_that.value,_that.excludes,_that.match);case _:
@@ -1490,7 +1489,7 @@ return $default(_that.field,_that.value,_that.excludes,_that.match);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String field,  String value,  bool excludes,  ConditionMatch match)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String field,  String value,  bool excludes,  String match)?  $default,) {final _that = this;
 switch (_that) {
 case _ConditionProps() when $default != null:
 return $default(_that.field,_that.value,_that.excludes,_that.match);case _:
@@ -1505,14 +1504,13 @@ return $default(_that.field,_that.value,_that.excludes,_that.match);case _:
 @JsonSerializable()
 
 class _ConditionProps implements ConditionProps {
-  const _ConditionProps({required this.field, required this.value, this.excludes = false, this.match = ConditionMatch.contains});
+  const _ConditionProps({required this.field, required this.value, this.excludes = false, this.match = 'contains'});
   factory _ConditionProps.fromJson(Map<String, dynamic> json) => _$ConditionPropsFromJson(json);
 
-/// The name in the list's own field enum.
 @override final  String field;
 @override final  String value;
 @override@JsonKey() final  bool excludes;
-@override@JsonKey() final  ConditionMatch match;
+@override@JsonKey() final  String match;
 
 /// Create a copy of ConditionProps
 /// with the given fields replaced by the non-null parameter values.
@@ -1549,7 +1547,7 @@ abstract mixin class _$ConditionPropsCopyWith<$Res> implements $ConditionPropsCo
   factory _$ConditionPropsCopyWith(_ConditionProps value, $Res Function(_ConditionProps) _then) = __$ConditionPropsCopyWithImpl;
 @override @useResult
 $Res call({
- String field, String value, bool excludes, ConditionMatch match
+ String field, String value, bool excludes, String match
 });
 
 
@@ -1572,7 +1570,7 @@ field: null == field ? _self.field : field // ignore: cast_nullable_to_non_nulla
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String,excludes: null == excludes ? _self.excludes : excludes // ignore: cast_nullable_to_non_nullable
 as bool,match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
-as ConditionMatch,
+as String,
   ));
 }
 

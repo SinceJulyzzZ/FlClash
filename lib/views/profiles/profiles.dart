@@ -7,8 +7,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/profiles/custom/custom.dart';
-import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -16,8 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'add.dart';
 import 'edit.dart';
-import 'preview.dart';
-import 'resources.dart';
 
 Future<void> syncProfile(WidgetRef ref, Profile profile) async {
   await globalState.safeRun(
@@ -49,14 +45,8 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
       ref.read(profilesActionProvider.notifier).updateProfiles();
 
   List<IconButtonData> _buildActions(List<Profile> profiles, bool mobile) {
-    final resources = IconButtonData(
-      glyph: AppGlyphs.resourceBox,
-      onPressed: () =>
-          BaseNavigator.push(context, const ProfileResourcesView()),
-      tooltip: context.appLocalizations.profileResources,
-    );
     if (profiles.isEmpty) {
-      return [resources];
+      return const [];
     }
     return [
       if (!mobile)
@@ -77,7 +67,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         },
         tooltip: context.appLocalizations.profilesSort,
       ),
-      resources,
     ];
   }
 
@@ -347,12 +336,6 @@ class ProfileItem extends ConsumerWidget {
     await profilesAction.deleteProfile(profile.id);
   }
 
-  Future<void> _handlePreview(BuildContext context) async {
-    unawaited(
-      pushNestedPage<void>(context, PreviewProfileView(profile: profile)),
-    );
-  }
-
   SubscriptionInfo? get _subscriptionInfo =>
       profile.type == ProfileType.url ? profile.subscriptionInfo : null;
 
@@ -417,109 +400,41 @@ class ProfileItem extends ConsumerWidget {
     }
   }
 
-  void _handlePushGenProfilePage(BuildContext context, int id) {
-    BaseNavigator.push(context, ExtendView(profileId: id));
-  }
-
-  void _handlePushCustomProfilePage(BuildContext context, int id) {
-    BaseNavigator.push(context, CustomProfileView(profileId: id));
-  }
-
   void _handleEdit(BuildContext context) {
-    if (profile.type == ProfileType.custom) {
-      _handlePushCustomProfilePage(context, profile.id);
-    } else {
-      unawaited(showEditProfile(context, profile));
-    }
+    unawaited(showEditProfile(context, profile));
   }
 
   List<PopupMenuItem> _menuItems(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isUrl = profile.type == ProfileType.url;
-    final isCustom = profile.type == ProfileType.custom;
     return [
       PopupMenuItem(
         glyph: AppGlyphs.edit,
         label: appLocalizations.edit,
         onPressed: () => _handleEdit(context),
       ),
-      if (isCustom) ...[
-        PopupMenuItem(
-          glyph: AppGlyphs.textShort,
-          label: appLocalizations.rename,
-          onPressed: () {
-            renameProfile(context, ref, profile);
-          },
-        ),
-        PopupMenuItem(
-          glyph: AppGlyphs.eye,
-          label: appLocalizations.runtimeConfig,
-          onPressed: () {
-            _handlePreview(context);
-          },
-        ),
-      ] else
-        PopupMenuItem(
-          glyph: AppGlyphs.puzzle,
-          label: appLocalizations.extend,
-          onPressed: () {
-            _handlePushGenProfilePage(context, profile.id);
-          },
-        ),
       if (isUrl)
         PopupMenuItem(
           glyph: AppGlyphs.sync,
           label: appLocalizations.sync,
           onPressed: () => syncProfile(ref, profile),
         ),
-      if (!isCustom)
+      if (isUrl)
         PopupMenuItem(
-          glyph: AppGlyphs.moreCircle,
-          label: appLocalizations.more,
-          subItems: [
-            PopupMenuItem(
-              glyph: AppGlyphs.eye,
-              label: appLocalizations.runtimeConfig,
-              onPressed: () {
-                _handlePreview(context);
-              },
-            ),
-            if (isUrl)
-              PopupMenuItem(
-                glyph: AppGlyphs.copy,
-                label: appLocalizations.copyLink,
-                onPressed: () {
-                  _handleCopyLink(context);
-                },
-              ),
-            if (isUrl)
-              PopupMenuItem(
-                glyph: AppGlyphs.qrCode,
-                label: appLocalizations.qrcode,
-                onPressed: () {
-                  dialogs.showQrCode(
-                    title: profile.realLabel,
-                    data: profile.url,
-                    message: appLocalizations.shareQrcodeTip,
-                  );
-                },
-              ),
-            PopupMenuItem(
-              glyph: AppGlyphs.export,
-              label: appLocalizations.exportFile,
-              onPressed: () {
-                _handleExportFile(context);
-              },
-            ),
-          ],
+          glyph: AppGlyphs.copy,
+          label: appLocalizations.copyLink,
+          onPressed: () => _handleCopyLink(context),
         ),
+      PopupMenuItem(
+        glyph: AppGlyphs.export,
+        label: appLocalizations.exportFile,
+        onPressed: () => _handleExportFile(context),
+      ),
       PopupMenuItem(
         danger: true,
         glyph: AppGlyphs.delete,
         label: appLocalizations.delete,
-        onPressed: () {
-          _handleDeleteProfile(context, ref);
-        },
+        onPressed: () => _handleDeleteProfile(context, ref),
       ),
     ];
   }
@@ -545,10 +460,7 @@ class ProfileItem extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              if (profile.type == ProfileType.custom)
-                _GroupsCountChip(profileId: profile.id)
-              else
-                _buildTrailing(context, isUpdating: isUpdating),
+              _buildTrailing(context, isUpdating: isUpdating),
               if (isSelected) const SelectionBadge(size: 24),
             ],
           ),
@@ -564,30 +476,6 @@ class ProfileItem extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Square-cornered so a lone digit never reads as a second [SelectionBadge].
-class _GroupsCountChip extends ConsumerWidget {
-  const _GroupsCountChip({required this.profileId});
-
-  final int profileId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(profileGroupsCountProvider(profileId)).value;
-    if (count == null) {
-      return const SizedBox.shrink();
-    }
-    final colorScheme = context.colorScheme;
-    return Tooltip(
-      message: context.appLocalizations.proxyGroupsCount(count, count.compact),
-      child: TonalChip(
-        label: count.compact,
-        color: colorScheme.primary.opacity15,
-        foregroundColor: colorScheme.primary,
       ),
     );
   }

@@ -10,8 +10,45 @@ import 'package:fl_clash/core/desktop/ipc_auth.dart';
 import 'package:fl_clash/core/desktop/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../plugins/code_forge/support.dart' show initEditorNative;
+// ignore: depend_on_referenced_packages
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
+    show ExternalLibrary;
+import 'package:native/native.dart' show RustLib, isRustLibInitialized;
+
 import 'ipc_peer.dart';
+
+Future<void>? _nativeInit;
+
+Future<void> initEditorNative() {
+  if (isRustLibInitialized) return Future.value();
+  return _nativeInit ??= _loadNative().whenComplete(() {
+    if (!isRustLibInitialized) _nativeInit = null;
+  });
+}
+
+Future<void> _loadNative() async {
+  final overrideDir =
+      Platform.environment['FRB_DART_LOAD_EXTERNAL_LIBRARY_NATIVE_LIB_DIR'];
+  if (overrideDir != null) return RustLib.init();
+  final libFile = Platform.isWindows
+      ? 'native.dll'
+      : Platform.isMacOS
+      ? 'libnative.dylib'
+      : 'libnative.so';
+  final candidates = [
+    'build/native_assets/${Platform.operatingSystem}/$libFile',
+    '.dart_tool/lib/$libFile',
+  ];
+  final path = candidates.firstWhere(
+    (path) => File(path).existsSync(),
+    orElse: () => throw StateError(
+      'Native library not found; tried ${candidates.join(', ')}.',
+    ),
+  );
+  await RustLib.init(
+    externalLibrary: ExternalLibrary.open(File(path).absolute.path),
+  );
+}
 
 const _wait = Duration(seconds: 5);
 const _token = '0123456789abcdef0123456789abcdef';

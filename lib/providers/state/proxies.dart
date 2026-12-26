@@ -58,13 +58,10 @@ ProxyState proxyState(Ref ref) {
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
-  final moduleBypass = ref.watch(mitmModuleNetworkProvider).value?.bypassDomain;
   return ProxyState(
     isStart: suspend ? false : isStart,
     systemProxy: systemProxySelector.systemProxy,
-    bassDomain:
-        moduleBypass?.applyTo(systemProxySelector.bypassDomain) ??
-        systemProxySelector.bypassDomain,
+    bassDomain: systemProxySelector.bypassDomain,
     port: mixedPort,
     pacScript: systemProxySelector.pacScript,
   );
@@ -160,10 +157,6 @@ ProxiesTabState proxiesTabState(Ref ref) {
 
 @riverpod
 bool isStart(Ref ref) {
-  final wanted = ref.watch(
-    androidServiceViewProvider.select((s) => s.last?.wanted),
-  );
-  if (wanted != null) return wanted;
   return ref.watch(runTimeProvider.select((state) => state != null));
 }
 
@@ -284,7 +277,5 @@ String? selectedProxyName(Ref ref, String groupName) {
 }
 
 final servicePausedProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(androidServiceViewProvider.select((s) => s.last?.paused)) ??
-      ref.watch(suspendProvider),
+  (ref) => ref.watch(suspendProvider),
 );

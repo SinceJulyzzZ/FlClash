@@ -285,7 +285,6 @@ void main() {
 
       expect(tip('Update'), findsNothing);
       expect(tip('Sort profiles'), findsOneWidget);
-      expect(tip('Profile resources'), findsOneWidget);
       expect(tip('Add profile'), findsOneWidget);
       expect(find.byType(SliverRefresh, skipOffstage: false), findsOneWidget);
     });
@@ -310,27 +309,14 @@ void main() {
       );
     });
 
-    testWidgets('a wide bar keeps all four profile actions', (tester) async {
+    testWidgets('a wide bar keeps all three profile actions', (tester) async {
       await pump(tester, isMobile: false);
 
       expect(find.byType(SliverRefresh, skipOffstage: false), findsNothing);
       expect(tip('Update'), findsOneWidget);
-      expect(tip('Profile resources'), findsOneWidget);
       expect(tip('Sort profiles'), findsOneWidget);
       expect(tip('Add profile'), findsOneWidget);
       expect(tip('More'), findsNothing);
-    });
-
-    testWidgets('the resources button opens the resources page', (
-      tester,
-    ) async {
-      await pump(tester, isMobile: true);
-
-      await tester.tap(tip('Profile resources'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Basic'), findsOneWidget);
-      expect(find.text('Added rules'), findsOneWidget);
     });
 
     testWidgets(

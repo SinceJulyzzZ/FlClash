@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'common.dart';
-import 'connection_log.dart';
 import 'core.dart';
 
 part 'generated/app.freezed.dart';
@@ -23,7 +22,6 @@ final class TunAsking extends TunAuthorization {
   const TunAsking();
 }
 
-/// With [freshAfter], it holds only for Cores launched after that revision.
 final class TunGrant extends TunAuthorization {
   final int? freshAfter;
 
@@ -49,7 +47,6 @@ abstract class AppState with _$AppState {
     int? runTime,
     @Default([]) List<ExternalProvider> providers,
     String? localIp,
-    required ConnectionLog requests,
     required int version,
     required FixedList<Log> logs,
     required FixedList<Traffic> traffics,

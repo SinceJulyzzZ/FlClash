@@ -25,26 +25,30 @@ This repository (`SinceJulyzzZ/FlClash`) is a personal fork of `concord-net/FlCl
 - **Standalone files**:
   - `lib/custom/proxy_ip_probe.dart`
   - `lib/custom/proxy_ip_detail_sheet.dart`
+  - `lib/custom/ip_quality_labels.dart`
+  - `lib/widgets/detail_row.dart`
   - `test/custom/proxy_ip_probe_test.dart`
 - **Upstream hook-in points** (minimal):
   - `lib/providers/action.dart` (1 import)
   - `lib/providers/actions/proxies.dart` (enqueue probe when delay `> 0`; cancel pending probes on cancel)
   - `lib/views/proxies/card.dart` (render `ProxyIpQualityRow` at card bottom)
   - `lib/views/proxies/common.dart` (add `proxyIpInfoExtraHeight` to `getItemHeight`)
-  - `arb/intl_*.arb` (11 IPPure localization keys appended at the end of all 7 locales) + regenerated `lib/l10n/`
+  - `arb/intl_en.arb`, `arb/intl_zh.arb` (11 IPPure localization keys) + regenerated `lib/l10n/`
   - `test/widgets/proxy_card_focus_test.dart` (adjusted for the updated card height)
   - `tool/check_coverage.dart` (add `'custom': 75.0` floor in `_groupFloors` for `lib/custom/`)
 
-### 2. Standalone On-Demand Multi-Platform Packaging Workflow
+### 2. Standalone On-Demand Desktop Packaging Workflow
 
 - **File**: `.github/workflows/custom-build.yaml` (`Custom Build`)
 - **Behavior**:
-  - Linux targets are removed.
-  - Manual runs (`workflow_dispatch`) default all platform toggles to `false` so only explicitly selected targets are built:
-    - `android` (APK)
-    - `windows_x64`, `windows_arm64`
-    - `macos_arm64`, `macos_intel`
-  - Optional `publish_release` & `release_tag` inputs publish artifacts directly to GitHub Releases; pushing a `custom-*` tag builds all 5 targets and publishes a Release automatically.
+  - Windows & macOS targets only (`windows_x64`, `windows_arm64`, `macos_arm64`, `macos_intel`); Android and Linux targets are removed on `minimal`.
+  - Manual runs (`workflow_dispatch`) default all platform toggles to `false` so only explicitly selected targets are built.
+  - Optional `publish_release` & `release_tag` inputs publish artifacts directly to GitHub Releases; pushing a `custom-*` tag builds all 4 desktop targets and publishes a Release automatically.
+
+### 3. Minimal Branch (`minimal`)
+
+- **Goal**: Strip FlClash down to a lightweight desktop-only (Windows & macOS) proxy client keeping subscription built-in routing rules (Rule / Global / Direct + GeoIP/GeoSite), System Proxy & TUN, proxy node switching/delay testing, and IPPure proxy card IP quality probing.
+- **Removed**: Android & Linux platforms, MITM/HTTPS decryption, Tailscale/Tailnet, Custom Profiles/Extend/Scripts/Rules/Providers/IconSets/Resources, Code Editor (`code_forge`), Requests/Connections/DNS/Memory monitors, Traffic Usage statistics, Logs viewer, Upstream IP Quality/Service Status/3D Flag Globe, Backup/WebDAV, QR Scanner/TV send, Hotkeys, On-Demand Wi-Fi, Access Control, extra theme features, auto-updater, developer mode, disclaimer, extra locales (`es`/`fr`/`ja`/`ko`/`ru`), and peripheral repo directories (`site/`, `snapshots/`, `assets_source/`).
 
 ## Syncing Upstream Updates
 

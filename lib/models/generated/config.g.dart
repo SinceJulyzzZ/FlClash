@@ -268,9 +268,7 @@ _ConditionProps _$ConditionPropsFromJson(Map<String, dynamic> json) =>
       field: json['field'] as String,
       value: json['value'] as String,
       excludes: json['excludes'] as bool? ?? false,
-      match:
-          $enumDecodeNullable(_$ConditionMatchEnumMap, json['match']) ??
-          ConditionMatch.contains,
+      match: json['match'] as String? ?? 'contains',
     );
 
 Map<String, dynamic> _$ConditionPropsToJson(_ConditionProps instance) =>
@@ -278,13 +276,8 @@ Map<String, dynamic> _$ConditionPropsToJson(_ConditionProps instance) =>
       'field': instance.field,
       'value': instance.value,
       'excludes': instance.excludes,
-      'match': _$ConditionMatchEnumMap[instance.match]!,
+      'match': instance.match,
     };
-
-const _$ConditionMatchEnumMap = {
-  ConditionMatch.contains: 'contains',
-  ConditionMatch.equals: 'equals',
-};
 
 _FacetProps _$FacetPropsFromJson(Map<String, dynamic> json) => _FacetProps(
   kind: $enumDecode(_$RecordFacetKindEnumMap, json['kind']),

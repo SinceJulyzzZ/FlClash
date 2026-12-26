@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'3fad172f9ae327d696cd7a9c46c2504e93e0ed08';
+String _$commonActionHash() => r'9d5aab928075f9b1ed864ba0f47b6dced5ce7696';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'0bf42de95d8567abf5fbca62b74fdd41ae1f2cbc';
+String _$setupActionHash() => r'bc45e391f49e0a5693272d6b0d616fc92fe7b805';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -220,57 +220,6 @@ abstract class _$CoreGeneralAction extends $Notifier<void> {
   }
 }
 
-@ProviderFor(BackupAction)
-final backupActionProvider = BackupActionProvider._();
-
-final class BackupActionProvider extends $NotifierProvider<BackupAction, void> {
-  BackupActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'backupActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$backupActionHash();
-
-  @$internal
-  @override
-  BackupAction create() => BackupAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$backupActionHash() => r'52f62f519deebc642d326fef1639bc3f5bc1af5b';
-
-abstract class _$BackupAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 @ProviderFor(CoreAction)
 final coreActionProvider = CoreActionProvider._();
 
@@ -302,7 +251,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'855e072064857df4ce04e778dc4e2adb0ecdef4c';
+String _$coreActionHash() => r'0674a9d8d69fd73ef356e2f5b36f99d40c8a8d83';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -353,7 +302,7 @@ final class SystemActionProvider extends $NotifierProvider<SystemAction, void> {
   }
 }
 
-String _$systemActionHash() => r'849ec6973708a2245a42dd39e90f0c8b45383925';
+String _$systemActionHash() => r'37d81256118e2931200e50f9ec780d3274088d85';
 
 abstract class _$SystemAction extends $Notifier<void> {
   void build();
@@ -507,7 +456,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'a0426c318fcc96c434d2171209724e741d517cce';
+String _$proxiesActionHash() => r'66f5281425907fc19a1e2dc2d006e5240d4c61cb';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -559,373 +508,9 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'f2909754147a8e439b9bc96366aadfc7c6e10495';
+String _$profilesActionHash() => r'3e724f90f2142c3215a745310d251cc6cc7a1a69';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(ScriptsAction)
-final scriptsActionProvider = ScriptsActionProvider._();
-
-final class ScriptsActionProvider
-    extends $NotifierProvider<ScriptsAction, void> {
-  ScriptsActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'scriptsActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$scriptsActionHash();
-
-  @$internal
-  @override
-  ScriptsAction create() => ScriptsAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$scriptsActionHash() => r'b8b26d947fc75e44733dffc4ce1000008fd0dbeb';
-
-abstract class _$ScriptsAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(MitmModulesAction)
-final mitmModulesActionProvider = MitmModulesActionProvider._();
-
-final class MitmModulesActionProvider
-    extends $NotifierProvider<MitmModulesAction, void> {
-  MitmModulesActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'mitmModulesActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$mitmModulesActionHash();
-
-  @$internal
-  @override
-  MitmModulesAction create() => MitmModulesAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$mitmModulesActionHash() => r'773d5ee363cf06b7081473dad708cb59af41f192';
-
-abstract class _$MitmModulesAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(ClashProvidersAction)
-final clashProvidersActionProvider = ClashProvidersActionProvider._();
-
-final class ClashProvidersActionProvider
-    extends $NotifierProvider<ClashProvidersAction, void> {
-  ClashProvidersActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'clashProvidersActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$clashProvidersActionHash();
-
-  @$internal
-  @override
-  ClashProvidersAction create() => ClashProvidersAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$clashProvidersActionHash() =>
-    r'e687707d78bff2be6570ab6f551bc8905274423f';
-
-abstract class _$ClashProvidersAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(IconSetsAction)
-final iconSetsActionProvider = IconSetsActionProvider._();
-
-final class IconSetsActionProvider
-    extends $NotifierProvider<IconSetsAction, void> {
-  IconSetsActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'iconSetsActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$iconSetsActionHash();
-
-  @$internal
-  @override
-  IconSetsAction create() => IconSetsAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$iconSetsActionHash() => r'1d040141bc67b3395738b1f1cfabfbc7d5964593';
-
-abstract class _$IconSetsAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(GeoResourceAction)
-final geoResourceActionProvider = GeoResourceActionProvider._();
-
-final class GeoResourceActionProvider
-    extends $NotifierProvider<GeoResourceAction, void> {
-  GeoResourceActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'geoResourceActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$geoResourceActionHash();
-
-  @$internal
-  @override
-  GeoResourceAction create() => GeoResourceAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$geoResourceActionHash() => r'7ccdf3803e8221e8c458b952e3059b9baaa1c124';
-
-abstract class _$GeoResourceAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(ResourcesAction)
-final resourcesActionProvider = ResourcesActionProvider._();
-
-final class ResourcesActionProvider
-    extends $NotifierProvider<ResourcesAction, void> {
-  ResourcesActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'resourcesActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$resourcesActionHash();
-
-  @$internal
-  @override
-  ResourcesAction create() => ResourcesAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$resourcesActionHash() => r'57713b91f33ddab2ba9f0f2922e515a971dc7302';
-
-abstract class _$ResourcesAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(UpdateAction)
-final updateActionProvider = UpdateActionProvider._();
-
-final class UpdateActionProvider extends $NotifierProvider<UpdateAction, void> {
-  UpdateActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'updateActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$updateActionHash();
-
-  @$internal
-  @override
-  UpdateAction create() => UpdateAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$updateActionHash() => r'284c2f685b507ab717e0ecbe324009d9271db379';
-
-abstract class _$UpdateAction extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
@@ -978,57 +563,6 @@ final class UpdatingActionProvider
 String _$updatingActionHash() => r'f98e26e80cc700f84e880393d0b280a08c37789b';
 
 abstract class _$UpdatingAction extends $Notifier<void> {
-  void build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(UsageAction)
-final usageActionProvider = UsageActionProvider._();
-
-final class UsageActionProvider extends $NotifierProvider<UsageAction, void> {
-  UsageActionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'usageActionProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$usageActionHash();
-
-  @$internal
-  @override
-  UsageAction create() => UsageAction();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
-    );
-  }
-}
-
-String _$usageActionHash() => r'39d44f162014e89266fb109d886ea46f10cd67b8';
-
-abstract class _$UsageAction extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override

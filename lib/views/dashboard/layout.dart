@@ -10,11 +10,9 @@ const _mobileMaxWidth = 560.0;
 
 int dashboardColumnsOf(double width) => width < _minFourColumnWidth ? 2 : 4;
 
-/// The mobile cards and their editor share one centered column.
 double dashboardMobileSideOf(double width) =>
     math.max(16, (width - _mobileMaxWidth) / 2);
 
-/// [compact] shrinks type, the start button and tiles, and drops subtitles.
 enum DashboardDensity {
   standard,
   compact,
@@ -37,26 +35,6 @@ enum DashboardDensity {
   }
 }
 
-/// The heights the desktop grids give their rows.
-class DashboardRowHeights {
-  DashboardRowHeights(DashboardDensity density, double scale)
-    : top = (density.isCompact ? 176 : 208) * scale,
-      control = (density.isCompact ? 56 : 64) * scale,
-      middle = (density.isCompact ? 152 : 176) * scale,
-      summary = (density.isCompact ? 112 : 120) * scale;
-
-  factory DashboardRowHeights.of(BuildContext context) => DashboardRowHeights(
-    DashboardDensityScope.of(context),
-    DashboardDensityScope.scaleOf(context),
-  );
-
-  final double top;
-  final double control;
-  final double middle;
-  final double summary;
-}
-
-/// Every fixed height on the dashboard grows by [scale] so its text fits.
 class DashboardDensityScope extends InheritedWidget {
   const DashboardDensityScope({
     super.key,
@@ -68,15 +46,22 @@ class DashboardDensityScope extends InheritedWidget {
   final DashboardDensity density;
   final double scale;
 
-  static DashboardDensityScope? _of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<DashboardDensityScope>();
+  static DashboardDensity of(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<DashboardDensityScope>()
+            ?.density ??
+        DashboardDensity.standard;
+  }
 
-  static DashboardDensity of(BuildContext context) =>
-      _of(context)?.density ?? DashboardDensity.mobile;
-
-  static double scaleOf(BuildContext context) => _of(context)?.scale ?? 1;
+  static double scaleOf(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<DashboardDensityScope>()
+            ?.scale ??
+        1.0;
+  }
 
   @override
-  bool updateShouldNotify(DashboardDensityScope oldWidget) =>
-      density != oldWidget.density || scale != oldWidget.scale;
+  bool updateShouldNotify(DashboardDensityScope oldWidget) {
+    return density != oldWidget.density || scale != oldWidget.scale;
+  }
 }

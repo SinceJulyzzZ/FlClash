@@ -11,9 +11,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:prism_ui/icons/glyph.dart';
 
 import 'clash_config.dart';
-import 'record_filter.dart';
-
-import 'connection_query.dart';
 
 part 'generated/common.freezed.dart';
 
@@ -263,21 +260,6 @@ abstract class Log with _$Log {
   factory Log.fromJson(Map<String, Object?> json) => _$LogFromJson(json);
 }
 
-final _logPayloads = Expando<LogPayload>();
-
-extension LogExt on Log {
-  LogPayload get parsed => _logPayloads[this] ??= LogPayload.parse(payload);
-}
-
-final logFacets = <RecordFacet<Log>>[
-  RecordFacet(
-    RecordFacetKind.level,
-    (log) => [log.logLevel.name],
-    offered: true,
-    order: [for (final level in LogLevel.values) level.name],
-  ),
-];
-
 @freezed
 abstract class LogsState with _$LogsState {
   const factory LogsState({
@@ -285,66 +267,6 @@ abstract class LogsState with _$LogsState {
     @Default('') String query,
     @Default(true) bool autoScrollToEnd,
   }) = _LogsState;
-}
-
-final _logSearchTexts = Expando<String>();
-
-extension LogsStateExt on LogsState {
-  bool get isSearching => SearchQuery(query).isNotEmpty;
-
-  List<Log> get list {
-    final searchQuery = SearchQuery(query);
-    if (searchQuery.isEmpty) {
-      return logs;
-    }
-    return logs
-        .whereMatches(
-          searchQuery,
-          (log) => [log.payload, log.logLevel.name],
-          texts: _logSearchTexts,
-        )
-        .toList();
-  }
-}
-
-final trackerInfoFacets = <RecordFacet<TrackerInfo>>[
-  RecordFacet(
-    RecordFacetKind.network,
-    (info) => [info.metadata.network],
-    labelOf: (value) => value.toUpperCase(),
-  ),
-  RecordFacet(
-    RecordFacetKind.rule,
-    (info) => [
-      info.rule.isNotEmpty
-          ? info.rule
-          : trackerRuleText(currentAppLocalizations, info),
-    ],
-  ),
-  RecordFacet(RecordFacetKind.mitm, (info) => [if (info.metadata.mitm) 'MITM']),
-  RecordFacet(RecordFacetKind.app, (info) => [info.metadata.process]),
-  RecordFacet(RecordFacetKind.proxy, (info) => info.chains),
-];
-
-final _trackerInfoSearchTexts = Expando<String>();
-
-/// Whether a connection matches what was typed in the search, or null when
-/// every connection does.
-bool Function(TrackerInfo trackerInfo)? trackerInfoQueryMatcher(String query) {
-  final connectionQuery = ConnectionQuery.parse(query);
-  final searchQuery = SearchQuery(connectionQuery.text);
-  if (searchQuery.isEmpty && connectionQuery.isEmpty) {
-    return null;
-  }
-  final queryMatches = connectionQuery.isEmpty ? null : connectionQuery.matcher;
-  return (trackerInfo) =>
-      (searchQuery.isEmpty ||
-          searchQuery.matchesText(
-            _trackerInfoSearchTexts[trackerInfo] ??= SearchQuery.textOf(
-              trackerInfo.searchFields,
-            ),
-          )) &&
-      (queryMatches?.call(trackerInfo) ?? true);
 }
 
 @freezed
@@ -367,59 +289,6 @@ abstract class DnsQuery with _$DnsQuery {
   factory DnsQuery.fromJson(Map<String, Object?> json) =>
       _$DnsQueryFromJson(json);
 }
-
-extension DnsQueryExt on DnsQuery {
-  bool get hasFailureRcode => rcode.isNotEmpty && rcode != 'NOERROR';
-
-  bool get isFailed => error.isNotEmpty || hasFailureRcode;
-
-  String get summary => error.isNotEmpty
-      ? error
-      : hasFailureRcode
-      ? rcode
-      : answers.join(', ');
-
-  List<String> get tags => [
-    type,
-    for (final filter in resultFilters) filter.value,
-  ];
-
-  List<RecordFilter> get resultFilters {
-    final initiator = this.initiator;
-    return [
-      if (initiator != null)
-        RecordFilter(RecordFacetKind.initiator, initiator.label),
-      if (cached)
-        RecordFilter(RecordFacetKind.cache, currentAppLocalizations.cache),
-      if (hasFailureRcode) RecordFilter(RecordFacetKind.rcode, rcode),
-    ];
-  }
-
-  List<String> get searchFields => [
-    domain,
-    ...tags,
-    rcode,
-    upstream,
-    error,
-    ...answers,
-  ];
-}
-
-final dnsQueryFacets = <RecordFacet<DnsQuery>>[
-  RecordFacet(RecordFacetKind.type, (query) => [query.type]),
-  for (final kind in const [
-    RecordFacetKind.initiator,
-    RecordFacetKind.cache,
-    RecordFacetKind.rcode,
-  ])
-    RecordFacet(
-      kind,
-      (query) => [
-        for (final filter in query.resultFilters)
-          if (filter.kind == kind) filter.value,
-      ],
-    ),
-];
 
 const defaultDavFileName = 'backup.zip';
 const _davPasswordFormatVersion = 'v1';

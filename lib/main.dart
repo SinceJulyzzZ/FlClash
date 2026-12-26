@@ -13,7 +13,6 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 
 import 'application.dart';
 import 'bootstrap.dart';
-import 'plugins/app.dart';
 import 'providers/app_data.dart';
 import 'common/common.dart';
 import 'common/preferences_store.dart';
@@ -26,7 +25,7 @@ void main() {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      if (Platform.isWindows || Platform.isLinux) {
+      if (Platform.isWindows) {
         SharedPreferencesStorePlatform.instance = AtomicFilePreferencesStore(
           appPath.sharedPreferencesPath,
         );
@@ -41,7 +40,9 @@ void main() {
       };
       try {
         await RustLib.init();
-        final version = await system.init(() => app!.getDeviceInfo());
+        final version = await system.init(
+          () async => (sdkInt: 0, isTelevision: false),
+        );
         final container = await bootstrap.init(version);
         await FlClashHttpOverrides.trustCoreRoots();
         HttpOverrides.global = FlClashHttpOverrides(container);

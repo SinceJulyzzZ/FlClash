@@ -6,10 +6,6 @@ on:
       - 'custom-*'
   workflow_dispatch:
     inputs:
-      android:
-        description: 'Build Android (APK)'
-        type: boolean
-        default: false
       windows_x64:
         description: 'Build Windows (x64)'
         type: boolean
@@ -44,7 +40,6 @@ env:
   GO_VERSION: '1.27.3'
   LLVM_MINGW_VERSION: '20261104'
   LLVM_MINGW_SHA256: 7d7f8387a8706639b0b47a629d6e23f8b3ef9acce67e9832b8cd4c5bb2816eab
-  NDK_VERSION: r28c
   CA_BUNDLE: cacert-2026-09-25.pem
   CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
 
@@ -97,14 +92,12 @@ jobs:
         id: matrix
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BUILD_ANDROID: ${{ inputs.android }}
           BUILD_WINDOWS_X64: ${{ inputs.windows_x64 }}
           BUILD_WINDOWS_ARM64: ${{ inputs.windows_arm64 }}
           BUILD_MACOS_ARM64: ${{ inputs.macos_arm64 }}
           BUILD_MACOS_INTEL: ${{ inputs.macos_intel }}
         run: |
           if [[ "$EVENT_NAME" == "push" ]]; then
-            BUILD_ANDROID=true
             BUILD_WINDOWS_X64=true
             BUILD_WINDOWS_ARM64=true
             BUILD_MACOS_ARM64=true
@@ -112,9 +105,6 @@ jobs:
           fi
 
           entries="[]"
-          if [[ "$BUILD_ANDROID" == "true" ]]; then
-            entries=$(jq -c '. + [{"platform":"android","os":"ubuntu-latest","arch":""}]' <<< "$entries")
-          fi
           if [[ "$BUILD_WINDOWS_X64" == "true" ]]; then
             entries=$(jq -c '. + [{"platform":"windows","os":"windows-2022","arch":"amd64","flutter-channel":"master"}]' <<< "$entries")
           fi
@@ -165,31 +155,6 @@ jobs:
           sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
           mv pubspec.yaml.tmp pubspec.yaml
 
-      - name: Setup Android signing (optional)
-        if: matrix.platform == 'android'
-        shell: bash
-        env:
-          KEYSTORE: ${{ secrets.KEYSTORE }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [[ -n "$KEYSTORE" && -n "$KEY_ALIAS" && -n "$STORE_PASSWORD" && -n "$KEY_PASSWORD" ]]; then
-            echo "$KEYSTORE" | base64 --decode > android/app/keystore.jks
-            {
-              echo "keyAlias=$KEY_ALIAS"
-              echo "storePassword=$STORE_PASSWORD"
-              echo "keyPassword=$KEY_PASSWORD"
-            } >> android/local.properties
-            echo "Android release signing configured."
-          else
-            echo "KEYSTORE secrets not set; falling back to debug signing (.dev suffix)."
-          fi
-
-      - name: Setup Gradle
-        if: matrix.platform == 'android'
-        uses: gradle/actions/setup-gradle@v6
-
       - name: Enable git long paths (Windows)
         if: startsWith(matrix.os, 'windows')
         run: git config --global core.longpaths true
@@ -214,15 +179,6 @@ jobs:
         run: |
           sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app || true
           xcodebuild -version
-
-      - name: Setup NDK
-        if: matrix.platform == 'android'
-        uses: nttld/setup-ndk@v1
-        id: build-ndk
-        with:
-          ndk-version: ${{ env.NDK_VERSION }}
-          add-to-path: true
-          link-to-sdk: true
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -260,8 +216,6 @@ jobs:
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
       - name: Package
-        env:
-          ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
         run: dart tool/package.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} --env stable -v
 
       - name: Upload artifact

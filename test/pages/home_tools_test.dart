@@ -5,7 +5,6 @@ import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -15,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/glyph_finders.dart';
-import '../helpers/mitm_fakes.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -37,7 +35,6 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [
-          noMitmCertificate,
           navigationItemsStateProvider.overrideWithValue(
             NavigationItemsState(
               value: [
@@ -87,7 +84,6 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [
-          noMitmCertificate,
           navigationItemsStateProvider.overrideWithValue(
             NavigationItemsState(
               value: [
@@ -164,61 +160,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'desktop navigation keeps the tools route when logs are enabled',
-    (tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final container = ProviderContainer(overrides: [noMitmCertificate]);
-      addTearDown(container.dispose);
-      globalState.container = container;
-      container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
-      container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const TestApp(includeNavigatorKey: false, child: HomePage()),
-        ),
-      );
-      await tester.pump();
-
-      final generalItem = find.text('General');
-      await tester.scrollUntilVisible(
-        generalItem,
-        500,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(generalItem);
-      await tester.pump();
-      await tester.tap(generalItem);
-      await tester.pumpAndSettle();
-      expect(find.byType(GeneralView), findsOneWidget);
-
-      final logItem = find.text('Logcat');
-      await tester.scrollUntilVisible(
-        logItem,
-        500,
-        scrollable: find
-            .descendant(
-              of: find.byType(GeneralView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pump();
-      await tester.tap(logItem);
-      await tester.pumpAndSettle();
-
-      expect(container.read(appSettingProvider).openLogs, isTrue);
-      expect(find.byType(GeneralView), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
   for (final animation in TabAnimation.values) {
     testWidgets('tools opens at the top with fractional safe areas during a '
         '${animation.name} tab switch and retains user scrolling', (
@@ -235,7 +176,6 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [
-          noMitmCertificate,
           profilesProvider.overrideWith(TestProfiles.new),
           navigationItemsStateProvider.overrideWithValue(
             NavigationItemsState(

@@ -1,16 +1,12 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' show Locale;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/plugins/app.dart';
-import 'package:fl_clash/plugins/app_icon.dart';
-import 'package:fl_clash/plugins/service.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,36 +18,13 @@ part 'generated/app.g.dart';
 bool isDeveloperBuild(Ref ref) => developerBuild;
 
 @Riverpod(keepAlive: true)
-AppIconSource? packageIconSource(Ref ref) => app ?? DesktopAppIconSource();
-
-/// The `user:password` this app's own requests present to the Core's proxy
-/// listeners; the Core never intercepts a request that carries it.
-@Riverpod(keepAlive: true)
 String hostCredential(Ref ref) => '';
 
-/// Android: su is there and granted FlClash's last request.
-@Riverpod(keepAlive: true)
-Future<bool> rootAccess(Ref ref) async {
-  if (!system.isAndroid || app == null) {
-    return false;
-  }
-  return app!.hasRootAccess();
-}
-
-/// Written by `SetupAction` alone. Never saved, so the next launch tries TUN
-/// again.
 @Riverpod(keepAlive: true)
 class TunAuthorizationState extends _$TunAuthorizationState
     with AutoDisposeNotifierMixin {
   @override
   TunAuthorization build() => const TunUnasked();
-}
-
-/// Written by `UpdateAction` alone.
-@Riverpod(keepAlive: true)
-class AppUpdateState extends _$AppUpdateState with AutoDisposeNotifierMixin {
-  @override
-  UpdateState build() => const UpdateIdle();
 }
 
 @Riverpod(keepAlive: true)
@@ -156,94 +129,6 @@ class Logs extends _$Logs with AutoDisposeNotifierMixin {
 }
 
 @Riverpod(keepAlive: true)
-class Requests extends _$Requests with AutoDisposeNotifierMixin {
-  @override
-  ConnectionLog build() {
-    return ConnectionLog(maxRequestsLength);
-  }
-
-  void _apply(ConnectionLog Function(ConnectionLog log) change) {
-    if (!ref.mounted) {
-      return;
-    }
-    value = change(state);
-  }
-
-  void addRequests(Iterable<TrackerInfo> values) =>
-      _apply((log) => log.open(values));
-
-  void updateTraffic(Map<int, RequestTraffic> traffic) =>
-      _apply((log) => log.updateTraffic(traffic));
-
-  void close(
-    Iterable<int> ids, {
-    DateTime? at,
-    Map<int, ConnectionEnd> ends = const {},
-  }) => _apply((log) => log.close(ids, at ?? DateTime.now(), ends: ends));
-
-  void closeAll({DateTime? at}) =>
-      _apply((log) => log.closeAll(at ?? DateTime.now()));
-
-  void startOver() => _apply((log) => ConnectionLog(log.closedCapacity));
-
-  void poll(List<TrackerInfo> open, Int64List details, DateTime readAt) =>
-      _apply((log) => log.poll(open, details, readAt));
-}
-
-@Riverpod(keepAlive: true)
-class DnsQueries extends _$DnsQueries with AutoDisposeNotifierMixin {
-  @override
-  FixedList<DnsQuery> build() {
-    return FixedList(maxDnsQueriesLength);
-  }
-
-  void addQueries(Iterable<DnsQuery> values) {
-    if (!ref.mounted) {
-      return;
-    }
-    value = state.appendAll(values);
-  }
-
-  void startOver() {
-    if (!ref.mounted) {
-      return;
-    }
-    value = FixedList(state.maxLength);
-  }
-}
-
-Duration? _noRetry(int retryCount, Object error) => null;
-
-/// The rules the Core routes by, each named as a request names its rule;
-/// listed again once a config is applied or the Core connects, never retried
-/// before that.
-@Riverpod(keepAlive: true, retry: _noRetry)
-Future<RuleTable> activeRules(Ref ref) {
-  ref.listen(coreStatusProvider, (previous, next) {
-    if (next == CoreStatus.connected && previous != CoreStatus.connected) {
-      ref.invalidateSelf();
-    }
-  });
-  return ref.read(coreHandlerProvider).api.getRules();
-}
-
-@Riverpod(keepAlive: true)
-class DnsQueryCount extends _$DnsQueryCount with AutoDisposeNotifierMixin {
-  @override
-  int build() {
-    return 0;
-  }
-}
-
-@Riverpod(keepAlive: true)
-class RequestCount extends _$RequestCount with AutoDisposeNotifierMixin {
-  @override
-  int build() {
-    return 0;
-  }
-}
-
-@Riverpod(keepAlive: true)
 class Providers extends _$Providers with AutoDisposeNotifierMixin {
   @override
   List<ExternalProvider> build() {
@@ -331,24 +216,6 @@ class RunTime extends _$RunTime with AutoDisposeNotifierMixin {
   }
 }
 
-typedef ServiceView = ({ServiceObservation? last, bool known, bool? animation});
-
-@Riverpod(keepAlive: true)
-class AndroidServiceView extends _$AndroidServiceView {
-  @override
-  ServiceView build() => (last: null, known: false, animation: null);
-
-  void display(ServiceObservation? value) {
-    state = (last: value ?? state.last, known: value != null, animation: null);
-  }
-
-  void animate(bool running) {
-    state = (last: state.last, known: state.known, animation: running);
-  }
-}
-
-/// False while the window is hidden or the Android activity is in the
-/// background; work that only feeds the UI waits for it to come back.
 @Riverpod(keepAlive: true)
 class AppVisible extends _$AppVisible with AutoDisposeNotifierMixin {
   var _shown = true;
@@ -775,7 +642,6 @@ List<Override> buildAppStateOverrides(AppState appState) {
     runTimeProvider.overrideWithBuild((_, _) => appState.runTime),
     providersProvider.overrideWithBuild((_, _) => appState.providers),
     localIpProvider.overrideWithBuild((_, _) => appState.localIp),
-    requestsProvider.overrideWithBuild((_, _) => appState.requests),
     versionProvider.overrideWithBuild((_, _) => appState.version),
     logsProvider.overrideWithBuild((_, _) => appState.logs),
     trafficsProvider.overrideWithBuild((_, _) => appState.traffics),

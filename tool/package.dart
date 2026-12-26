@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/args.dart';
-import 'package:fl_clash/common/release_asset.dart';
+import 'src/package/release_asset.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 

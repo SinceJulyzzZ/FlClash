@@ -3,10 +3,6 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
-import 'custom_issue.dart';
-
-/// A form [showFormSheet] opens: grouped rows under a bar whose check saves,
-/// with why the last save was refused above them.
 class FormPage extends StatelessWidget {
   final String title;
   final VoidCallback onSave;
@@ -44,6 +40,52 @@ class FormPage extends StatelessWidget {
         banner: ErrorBanner(message: error),
         children: children,
       ),
+    );
+  }
+}
+
+class ErrorBanner extends StatelessWidget {
+  final String? message;
+
+  const ErrorBanner({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final message = this.message;
+    return AnimatedSize(
+      duration: commonDuration,
+      alignment: Alignment.topCenter,
+      child: message == null
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(16),
+              decoration: ShapeDecoration(
+                color: colorScheme.errorContainer,
+                shape: AppShape.xl,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  GlyphIcon(
+                    AppGlyphs.error,
+                    size: 20.ap(context),
+                    color: colorScheme.onErrorContainer,
+                  ),
+                  Expanded(
+                    child: Text(
+                      message,
+                      style: AppTextStyle.subheadline
+                          .of(context)
+                          .copyWith(color: colorScheme.onErrorContainer),
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

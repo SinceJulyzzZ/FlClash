@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:fl_clash/common/webdav.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 
 import 'api/errors.dart';
@@ -34,14 +33,9 @@ String? networkErrorMessage(Object error, AppLocalizations appLocalizations) {
   return failure == null ? null : _messageOf(failure, appLocalizations);
 }
 
-/// Bare socket and timeout exceptions are left alone: outside an HTTP request
-/// they come from the local Core or Helper channel, where "check your network"
-/// would send the user the wrong way.
 _Failure? _failureOf(Object error) {
   return switch (error) {
     DioException() => _fromDio(error),
-    DAVException(:final statusCode?) => _Failure.httpStatus(statusCode),
-    DAVException() => const _Failure(_Kind.connection),
     CoreMethodException() => _fromCore(error),
     _ => null,
   };

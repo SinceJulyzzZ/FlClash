@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:fl_clash/database/database.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -34,34 +33,6 @@ void main() {
     });
   });
 
-  group('StringListConverter', () {
-    const converter = StringListConverter();
-
-    test('roundtrip encodes and decodes correctly', () {
-      final original = ['a', 'b', 'c'];
-      final encoded = converter.toSql(original);
-      final decoded = converter.fromSql(encoded);
-      expect(decoded, original);
-    });
-
-    test('handles empty list', () {
-      final encoded = converter.toSql([]);
-      final decoded = converter.fromSql(encoded);
-      expect(decoded, isEmpty);
-    });
-
-    test('handles list with duplicates', () {
-      final original = ['a', 'a', 'b'];
-      final encoded = converter.toSql(original);
-      final decoded = converter.fromSql(encoded);
-      expect(decoded, original);
-    });
-
-    test('restores an empty list from damaged JSON', () {
-      expect(converter.fromSql('["a",'), isEmpty);
-    });
-  });
-
   group('StringSetConverter', () {
     const converter = StringSetConverter();
 
@@ -83,18 +54,6 @@ void main() {
       final decoded = converter.fromSql(encoded);
       expect(decoded.length, 2);
       expect(decoded, containsAll(['a', 'b']));
-    });
-  });
-
-  group('IconSetIconsConverter', () {
-    const converter = IconSetIconsConverter();
-
-    test('roundtrip keeps names, urls and order', () {
-      const original = [
-        IconSetIcon(name: 'b.png', url: 'https://example.com/b.png'),
-        IconSetIcon(name: 'a.png', url: 'https://example.com/a.png'),
-      ];
-      expect(converter.fromSql(converter.toSql(original)), original);
     });
   });
 }

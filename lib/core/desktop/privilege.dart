@@ -5,7 +5,6 @@ import 'package:ffi/ffi.dart';
 import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/dialog.dart';
-import 'package:fl_clash/common/linux_elevation.dart';
 import 'package:fl_clash/common/path.dart';
 import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/common/system.dart';
@@ -152,13 +151,6 @@ class CorePrivilege {
         return AuthorizeCode.error;
       }
       return AuthorizeCode.success;
-    } else if (system.isLinux) {
-      final elevated = await linuxElevation.elevate([
-        '/bin/sh',
-        '-c',
-        linuxElevationShell(appPath.corePath),
-      ]);
-      return elevated ? AuthorizeCode.success : AuthorizeCode.error;
     }
     return AuthorizeCode.error;
   }
@@ -440,12 +432,8 @@ class Linux {
     }
   }
 
-  /// pkexec and sudo both name the requesting user to the installer, which is
-  /// where the unit takes the account it grants the Helper socket to.
   @visibleForTesting
-  Future<bool> installService() {
-    return linuxElevation.elevate([appPath.helperPath, 'install']);
-  }
+  Future<bool> installService() async => false;
 }
 
 final linux = system.isLinux && system.hasHelperService ? Linux() : null;

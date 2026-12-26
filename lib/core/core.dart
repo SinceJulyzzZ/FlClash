@@ -1,4 +1,3 @@
-export 'api/connection_book.dart';
 export 'api/core_api.dart';
 export 'api/dto.dart';
 export 'api/errors.dart';
@@ -11,7 +10,6 @@ export 'controller.dart';
 export 'desktop/model.dart';
 export 'error_message.dart';
 export 'l10n_labels.dart';
-export 'lib.dart';
 export 'network_error.dart';
 export 'service.dart';
 export 'state_sync.dart';

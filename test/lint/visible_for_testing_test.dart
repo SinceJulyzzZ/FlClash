@@ -87,11 +87,12 @@ Set<String> kotlinSeams(String path, String source) => {
 };
 
 Set<String> _scanSeams() => {
-  for (final entity in Directory('android').listSync(recursive: true))
-    if (entity is File &&
-        entity.path.endsWith('.kt') &&
-        !entity.path.contains('${p.separator}build${p.separator}'))
-      ...kotlinSeams(p.relative(entity.path), entity.readAsStringSync()),
+  if (Directory('android').existsSync())
+    for (final entity in Directory('android').listSync(recursive: true))
+      if (entity is File &&
+          entity.path.endsWith('.kt') &&
+          !entity.path.contains('${p.separator}build${p.separator}'))
+        ...kotlinSeams(p.relative(entity.path), entity.readAsStringSync()),
   for (final entity in sourceEntities(uiSourceRoots))
     if (entity is File &&
         entity.path.endsWith('.dart') &&

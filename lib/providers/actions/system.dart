@@ -9,44 +9,10 @@ class SystemAction extends _$SystemAction {
   @override
   void build() {}
 
-  Future<List<Package>> getPackages() async {
-    final packages = await app?.getPackages() ?? [];
-    if (!listEquals(packages, ref.read(packagesProvider))) {
-      ref.read(packagesProvider.notifier).value = packages;
-    }
-    return ref.read(packagesProvider);
-  }
-
-  Future<List<String>> getChinaPackageNames() async {
-    return await app?.getChinaPackageNames() ?? [];
-  }
-
-  Future<bool> isInstalledAppsPermissionGranted() async {
-    return await app?.isInstalledAppsPermissionGranted() ?? true;
-  }
-
-  Future<bool> requestInstalledAppsPermission() async {
-    return await app?.requestInstalledAppsPermission() ?? false;
-  }
-
-  Future<bool> requestLocalNetworkPermission() async {
-    return await app?.requestLocalNetworkPermission() ?? true;
-  }
-
-  Future<bool?> openAppSettings() async {
-    return app?.openAppSettings();
-  }
-
-  Future<bool?> openCertificateSettings({bool userCredentials = false}) async {
-    return app?.openCertificateSettings(userCredentials: userCredentials);
-  }
-
   Future<void> handleExit([bool needSave = true]) {
     ref.read(runClockProvider.notifier).endFeedForExit();
     final coordinator = _exitCoordinator ??= SystemExitCoordinator(
       watchdogDuration: exitWatchdogDuration,
-      // sing-box's FatalStopTimeout, which bounds its whole close, the system
-      // proxy reset included.
       restoreDeadline: const Duration(seconds: 10),
       restoreSystemProxy: restoreSystemProxy,
       closeWindow: closeWindow,
@@ -71,7 +37,9 @@ class SystemAction extends _$SystemAction {
         );
       });
     }
-    await Future.wait([?saveOperation, bootGuard.markClosed()]);
+    if (saveOperation != null) {
+      await saveOperation;
+    }
   }
 
   @protected
@@ -117,7 +85,6 @@ class SystemAction extends _$SystemAction {
 
   @protected
   Future<void> closeCore() async {
-    await ref.read(usageActionProvider.notifier).collectLast();
     await _core.close();
     commonPrint.log('exit');
   }
@@ -130,10 +97,7 @@ class SystemAction extends _$SystemAction {
 
   Future<void> handleClose([bool exit = true]) async {
     if (ref.read(appSettingProvider).minimizeOnExit || !exit) {
-      if (system.isDesktop) {
-        await _savePreferencesSafely();
-      }
-      await app?.moveTaskToBack();
+      await _savePreferencesSafely();
       await windowPort?.hide();
     } else {
       await handleExit();

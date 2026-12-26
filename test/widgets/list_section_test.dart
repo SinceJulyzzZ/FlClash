@@ -229,7 +229,6 @@ void main() {
       const dot = ValueKey('dot');
       const bleed = ValueKey('bleed');
       const glyph = ValueKey('glyph');
-      const label = ValueKey('label');
       const check = ValueKey('check');
       await tester.pumpWidget(
         TestApp(
@@ -252,11 +251,6 @@ void main() {
                   const ListItem(
                     leading: _Bleed(key: bleed),
                     title: Text('bleed'),
-                    trailing: Text('end'),
-                  ),
-                  const ListItem(
-                    leading: LabelWell(key: label, label: 'GET'),
-                    title: Text('label'),
                     trailing: Text('end'),
                   ),
                   const ListItem(

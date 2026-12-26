@@ -1,10 +1,7 @@
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/core/api/core_client.dart';
 import 'package:fl_clash/core/api/errors.dart';
-import 'package:fl_clash/core/api/model_api.dart';
 import 'package:fl_clash/core/api/rpc_core_api.dart';
-import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_channel.dart';
@@ -219,77 +216,6 @@ void main() {
   test('an MITM answer reaches the caller without its envelope', () async {
     expect(await api.mitmExchange(7), {'id': 7});
   });
-
-  test('a partly applied MITM line has both its issue and its view', () async {
-    final check = await api.checkMitmRules(
-      const MitmRules(
-        hostname: ['-a.example.com, a.example.com:x'],
-        urlRewrite: ['', 'later'],
-        script: ['n'],
-        mapLocal: ['b'],
-      ),
-    );
-
-    expect(check.issues, {
-      MitmList.hostname: {0: 'bad port'},
-    });
-    expect(check.views[MitmList.hostname], {
-      0: const MitmLineView.hosts(
-        entries: [MitmHostEntry(host: 'a.example.com', exclude: true)],
-      ),
-    });
-    expect(check.views[MitmList.urlRewrite], isEmpty);
-    expect(check.views[MitmList.script], {
-      0: const MitmLineView.script(
-        name: 'n',
-        kind: 'httpResponse',
-        path: 'n.js',
-        pattern: '^https://a',
-        requiresBody: true,
-        timeoutMs: 10000,
-      ),
-    });
-    expect(check.views[MitmList.mapLocal], {
-      0: const MitmLineView.mapLocal(
-        pattern: '^https://b',
-        dataType: 'text',
-        data: '{}',
-        status: 200,
-        headers: [MitmHeader(name: 'X-A', value: '1')],
-        contentType: 'application/json',
-      ),
-    });
-  });
-
-  test('the rules in force read in match order', () async {
-    final rules = await api.getRules();
-    expect(rules.length, 2);
-    expect(rules.holds(0, type: 'DOMAIN', payload: 'a.test'), isTrue);
-    expect(rules.holds(1, type: 'DOMAIN', payload: 'a.test'), isFalse);
-  });
-
-  test(
-    'a page of the HTTP capture reads as the request page wants it',
-    () async {
-      final page = await api.queryMitmExchanges(limit: 50);
-      expect(page.capturing, isTrue);
-      expect(page.since, DateTime.utc(2026, 11, 21, 8));
-      expect(
-        (page.version, page.oldest, page.held, page.matched),
-        (9, 3, 2, 1),
-      );
-      expect(page.next, 3);
-      expect(page.unmatched, [2]);
-      final exchange = page.exchanges.single;
-      expect(exchange.statusClass, '4xx');
-      expect(exchange.kind, 'json');
-      expect(exchange.actionKinds, ['header-rewrite', 'map-local']);
-      expect(exchange.answer, 'map-local');
-      expect(exchange.connectionId, 21);
-      expect(exchange.app?.process, 'curl');
-      expect(exchange.start, DateTime.utc(2026, 11, 21, 8, 0, 1));
-    },
-  );
 
   test('what reading a module throws reaches the caller as it is', () async {
     expect(

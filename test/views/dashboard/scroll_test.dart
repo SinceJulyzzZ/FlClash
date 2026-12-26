@@ -35,7 +35,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(child: DashboardView(platform: platform)),
+        child: const TestApp(child: DashboardView()),
       ),
     );
     await tester.pump();
